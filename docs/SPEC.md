@@ -435,7 +435,7 @@ Applicability codes: AUTO = calculated; MS = only for a multi-State licensee (co
 | 9.3–9.5 | CERT-01 prepared, signed, sealed (13(5)); issued; registrant reminded (number on bills in 90 days; annual confirmation by 31 Jan) | Manual · NEW |
 | 9.6–9.7 | Public Register updated (15(2)); file closed and indexed | Manual |
 
-Counts over the 56 decision checks (1.1–7.6): satisfied (Y), failed (N), N/A, pending (blank). Progress = (Y + N + N/A) / 56. **File closed** = every post-approval check (9.1–9.7) is Y or N/A.
+Counts over the 56 decision checks (1.1–7.6): satisfied (Y), failed (N), N/A, pending (blank). Progress = (Y + N + N/A) / 56. **File closed** = every post-approval check (9.1–9.7) is Y or N/A. Once the final decision is recorded the checks close, except that after an approval (registered, or changes applied) the assigned evaluating officer or reviewing supervisor can still answer the manual post-approval checks 9.3–9.7 on the Evaluation tab (1 Dec 2026).
 
 **Evaluation status**: Decided (final decision set) / Not assigned (no evaluating officer) / In progress (pending > 0) / Ready for decision.
 

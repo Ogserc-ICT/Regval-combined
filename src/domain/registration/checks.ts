@@ -161,6 +161,11 @@ export const OUTCOMES = {
   REFUSE: "Refuse (13(3)) - after show-cause",
 } as const;
 
+/** True once the submission was approved (registered, or the changes applied): the manual post-approval checks stay open after the decision. */
+export function postApprovalOpen(finalDecision: string | null | undefined): boolean {
+  return finalDecision === OUTCOMES.REGISTER || finalDecision === OUTCOMES.APPLY;
+}
+
 /** Recommended Outcome (SPEC §12.2), first match. */
 export function recommendedOutcome(args: {
   checks: CheckSummary;

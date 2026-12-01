@@ -291,6 +291,14 @@ describe("evaluation and decisions (SPEC §12, §13)", () => {
     expect(await recordCertificateSent(db, t.registry, t.s.id, issued)).toMatch(/^Certificate sent on/);
     expect((await failure(recordCertificateSent(db, t.registry, t.s.id, issued))).reasons[0]).toMatch(/already recorded/);
 
+    // After approval only the post-approval actions 9.3–9.7 stay open, for the evaluator or supervisor; they close the file.
+    expect((await failure(answerChecks(db, t.evaluator, t.s.id, { "2.2": "N" }))).reasons[0]).toMatch(/only the post-approval actions/);
+    expect((await failure(answerChecks(db, t.approver, t.s.id, { "9.3": "Y" }))).status).toBe(403);
+    expect(l.a.checks.fileClosed).toBe(false);
+    expect(await answerChecks(db, t.evaluator, t.s.id, { "9.3": "Y", "9.4": "Y", "9.5": "Y" })).toBe(3);
+    expect(await answerChecks(db, t.supervisor, t.s.id, { "9.6": "Y", "9.7": "Y" })).toBe(2);
+    expect((await loadSubmission(db, t.s.id)).a.checks.fileClosed).toBe(true);
+
     // An update linked to it: no fee, released at once, changes applied on approval.
     const u = await createSubmission(db, t.registry, input({ filingType: "UPDATE", linkedRegistrationNo: l.row.registrationNo!, registeredName: "New Name Ltd", cacNo: l.row.cacNo }));
     const lu = await loadSubmission(db, u.id);

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, CardBody, CardHeader, Field, FormErrors, Input, Notice, Select, Textarea } from "@/components/ui";
-import { AUTO_CHECKS } from "@/domain/registration/checks";
+import { AUTO_CHECKS, POST_APPROVAL_CHECKS, postApprovalOpen } from "@/domain/registration/checks";
 import { dateLong } from "@/lib/format";
 import { can, type Actor } from "@/server/auth/actor";
 import { db } from "@/server/db/client";
@@ -50,6 +50,9 @@ export async function EvaluationTab({ l, actor }: { l: LoadedSubmission; actor: 
   const isAppr = actor.id === ev?.approvingOfficerId;
   const open = !a.closed && !ev?.finalDecision && !!row.status;
   const canCheck = open && (isEval || isSup) && can(actor, "evaluation:check");
+  /** After approval, the manual post-approval actions (9.3–9.7) can still be recorded. */
+  const canPost = !open && postApprovalOpen(ev?.finalDecision) && (isEval || isSup) && can(actor, "evaluation:check");
+  const post = new Set<string>(POST_APPROVAL_CHECKS);
   const hidden = { id: row.id };
   const stages = [...new Set(l.ref.checks.map((c) => c.stage))];
 
@@ -234,9 +237,16 @@ export async function EvaluationTab({ l, actor }: { l: LoadedSubmission; actor: 
       </Card>
 
       <Card>
-        <CardHeader title="Checks" description="Grey checks are automatic or do not apply. Answer the rest Y, N or N/A." />
+        <CardHeader
+          title="Checks"
+          description={
+            canPost
+              ? "The decision is recorded. Record each post-approval action (9.3–9.7) as it is done; the other checks are closed."
+              : "Grey checks are automatic or do not apply. Answer the rest Y, N or N/A."
+          }
+        />
         <CardBody>
-          <ChecksWrapper enabled={!!canCheck} id={row.id}>
+          <ChecksWrapper enabled={!!canCheck || canPost} id={row.id} label={canPost ? "Save post-approval actions" : undefined}>
             <div className="flex flex-col gap-6">
               {stages.map((stage) => (
                 <div key={stage}>
@@ -246,7 +256,7 @@ export async function EvaluationTab({ l, actor }: { l: LoadedSubmission; actor: 
                       .filter((c) => c.stage === stage)
                       .map((c) => {
                         const r = a.checks.results.find((x) => x.id === c.id);
-                        const editable = canCheck && r?.applicable && !AUTO_CHECKS.has(c.id);
+                        const editable = (canCheck || (canPost && post.has(c.id))) && r?.applicable && !AUTO_CHECKS.has(c.id);
                         return (
                           <div key={c.id} className="grid items-center gap-2 px-3 py-2 md:grid-cols-[3rem_1fr_9rem]">
                             <span className="font-mono text-xs text-faint">{c.id}</span>
@@ -285,10 +295,10 @@ export async function EvaluationTab({ l, actor }: { l: LoadedSubmission; actor: 
   );
 }
 
-function ChecksWrapper({ enabled, id, children }: { enabled: boolean; id: string; children: React.ReactNode }) {
+function ChecksWrapper({ enabled, id, label, children }: { enabled: boolean; id: string; label?: string; children: React.ReactNode }) {
   if (!enabled) return <>{children}</>;
   return (
-    <ActionForm action={answerChecksAction} submitLabel="Save answers" hidden={{ id }}>
+    <ActionForm action={answerChecksAction} submitLabel={label ?? "Save answers"} hidden={{ id }}>
       {children}
     </ActionForm>
   );

@@ -6,7 +6,7 @@
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { addDays, diffDays, longDate, yearOf } from "@/domain/dates";
 import { formatNaira } from "@/domain/money";
-import { OUTCOMES, AUTO_CHECKS, DECISION_CHECKS, POST_APPROVAL_CHECKS } from "@/domain/registration/checks";
+import { OUTCOMES, AUTO_CHECKS, DECISION_CHECKS, POST_APPROVAL_CHECKS, postApprovalOpen } from "@/domain/registration/checks";
 import { separationOfDuties } from "@/domain/registration/assess";
 import { currentPricing } from "@/domain/registration/pricing";
 import { CLOSED_STATUSES, ST } from "@/domain/registration/types";
@@ -184,13 +184,26 @@ export async function assignOfficers(db: Db, actor: Actor | null, id: string, in
   });
 }
 
-/** Answer manual EVAL-01 checks (automatic ones are calculated and cannot be set). */
+/**
+ * Answer manual EVAL-01 checks (automatic ones are calculated and cannot be set).
+ * Before the final decision: the decision and post-approval checks, by the evaluating officer or reviewing supervisor.
+ * After approval: only the manual post-approval checks (9.3–9.7), by the same officers; the rest stay closed.
+ */
 export async function answerChecks(db: Db, actor: Actor | null, id: string, answers: Record<string, string>, remarks?: string | null): Promise<number> {
   authorize(actor, "evaluation:check");
   return gated(db, actor, id, "Evaluation", async (tx, l) => {
+    const decided = !!l.evaluation?.finalDecision || l.a.closed;
+    const postOnly = decided && postApprovalOpen(l.evaluation?.finalDecision);
+    if (decided && !postOnly) throw blocked("A final decision is recorded; the checks are closed.");
     requireEvaluatorOrSupervisor(actor, l);
-    if (l.a.closed || l.evaluation?.finalDecision) throw blocked("A final decision is recorded; the checks are closed.");
-    const valid = new Set<string>([...DECISION_CHECKS, ...POST_APPROVAL_CHECKS].filter((c) => !AUTO_CHECKS.has(c)));
+    if (postOnly) {
+      if (Object.keys(answers).some((k) => !(POST_APPROVAL_CHECKS as readonly string[]).includes(k))) {
+        throw blocked("A final decision is recorded; only the post-approval actions (9.3–9.7) can still be answered.");
+      }
+      remarks = undefined;
+    }
+    const open = postOnly ? POST_APPROVAL_CHECKS : [...DECISION_CHECKS, ...POST_APPROVAL_CHECKS];
+    const valid = new Set<string>(open.filter((c) => !AUTO_CHECKS.has(c)));
     const changes: string[] = [];
     for (const [checkId, raw] of Object.entries(answers)) {
       if (!valid.has(checkId)) continue;
