@@ -371,6 +371,50 @@ Finance records and confirms payments here, then keeps every payment in the Reve
 - Optionally a daily automatic batch (07:00 daily review), so Finance does nothing but check.
 - The column names are agreed with the Revenue Registry's developer (Q30) before 11b is built.
 
+## 11l. Phase 12 plan: staff messaging (agreed 1 Dec 2026)
+
+Requested by Kamiye. Every active staff member can message any other on the app: one-to-one, in small groups, and in a discussion attached to a submission. Built in three stages, each stopped for testing. Decisions (1 Dec 2026): edits allowed for 10 minutes with the original kept; deletion hides, never erases; admins can read every conversation; messages are kept until an admin clears them; all three stages.
+
+**Delivery, on what exists.** No push service (same reason as 8a). The pulse (`GET /api/pulse`) also returns the person's message version and unread message count. Every open tab already polls every 5 s (30 s when hidden); a tab with a conversation open polls `GET /api/messages/{conversation}?after={id}` every 2 s while visible. Typing in the composer is activity for idle sign-out (8c); polling is not.
+
+**Messages stay out of the audit chain.** Every audit row bumps the pulse version, and a new version makes every open page re-render (8a). If messages were audited, every message would refresh every screen in the building. So sending, editing and reading messages write no audit row and have their own version: a per-person `message_seq` (the highest message id in their conversations), compared by the Messages screens only. Admin actions on messages (reading a conversation they are not in, clearing) are audited.
+
+**Schema** (`src/server/db/schema/messages.ts`, one migration per stage)
+- `conversations`: id, kind (`direct` | `group` | `submission`), title (groups), `submission_id` (submission kind, unique), created by/at, `last_message_at`. One direct conversation per pair of people (unique on the ordered pair).
+- `conversation_members`: conversation, user, joined/left at, `last_read_message_id`, muted. Submission discussions have no fixed members: anyone who can read the submission can read and post; a person becomes a member (for unread counts) when they post, are @mentioned or choose Follow.
+- `messages`: id (bigserial, so it orders and pages), conversation, sender, body (plain text, up to 4,000 characters), `reply_to_id`, created at, `edited_at`, `deleted_at` / `deleted_by` / delete reason. No-delete guard (as other records); `message_edits` keeps every earlier text.
+- `message_files` (12c): message, Blob path, name, type, size, uploaded at; removal recorded, not erased.
+
+**Rules, on the server**
+- Anyone active and confirmed may start a direct chat or a group (2 to 30 people) with any other active staff member. A group's creator, and admins, can rename it and add or remove people; someone removed keeps what was said while they were a member.
+- Only the sender may edit, within 10 minutes; the edit is marked "edited" and the earlier text is kept. The sender may delete their own message at any time, and an admin any message (with a reason); deleted messages show "Message deleted" and keep their text and files in the database.
+- **Admins can read every conversation** (Admin › Messages: list, search by person, date or text, open any conversation). Opening one they are not a member of is audited ("Conversation read by admin"). Staff are told this on the Messages screen and in the workflow guide.
+- Deactivated staff keep their history, marked "(inactive)"; nobody can start a new chat with them.
+- Messages are plain text: no HTML; links only to in-app paths and to ACK, PAY, OUN, DEF and REG numbers found in the text (12b).
+
+**12a · Direct and group messages**
+- Sidebar **Messages** with an unread badge. Two panes: conversation list (newest first, unread bold, last line) and the open conversation (day separators in Lagos time, sender, time, "edited", reply quotes, "Seen" under your last message in a direct chat). New chat: pick one or more people. Enter sends, Shift+Enter is a new line; an unsent composer is kept in the form draft (8c).
+- Arrival: chime, and a system pop-up with the sender and the first line, using the 8b settings and per-person sound switch; never for your own messages or a muted conversation; not while that conversation is open and visible. One tab only chimes (as 8b).
+- Load the latest 50, older ones on scroll up.
+
+*As built (12a, 1 Dec 2026):* migration 0020 adds `conversations`, `conversation_members` (primary key conversation + person), `messages` (bigserial id; `rev` from the `message_rev_seq` sequence, taken again on every edit and deletion) and `message_edits`, with no-delete guards on all four and `numbers_locked` on who/where/when and on a deletion. Permissions `messages:use` (every role) and `messages:admin` (admin). Service `src/server/services/messages.ts`; types `src/lib/messages.ts`. Routes: `GET /api/messages` (the person's list), `GET /api/messages/{id}?since={rev}` (changes, polled every 2 s while the conversation is visible) and `?before={id}` (older page); both members only. Server actions in `src/app/(app)/messages/actions.ts`. The pulse carries `msgs` (unread count and the newest unread in a conversation not muted); `UnreadMessagesProvider` (`src/components/shell/unread-messages.tsx`) feeds the sidebar badge, the header Messages button, the chime (a softer two notes than the bell's) and the pop-up, never for the conversation open in front of the person. The chime and pop-up helpers moved to `src/lib/alerts.ts`, shared with the bell; the sound switch is the bell's. Screens: Messages (`/messages`, `/messages/{id}`: list and conversation side by side, separate screens on a phone), Admin › Messages (all staff) (`/admin/messages` with filters by person, words and dates; `/admin/messages/{id}` read-only transcript with deleted text, reasons and earlier versions, Delete with a reason, and group changes). An admin opening `/messages/{id}` of a conversation they are not in is sent to the admin view. The composer form carries `data-live-ignore`, so typing in it does not hold back page refreshes. Someone re-added to a group sees its whole history again. Admin › Data management has a "Messages" group (not ticked by default; part of a factory reset). Tests: `tests/integration/messages.test.ts`, and the factory reset and keep-until-cleared cases in `tests/integration/data-admin.test.ts`.
+
+**12b · Submission discussions and @mentions**
+- A **Discussion** tab on each Register entry and own-use notification, visible to anyone who may read the record; the conversation is created at the first post. Follow / Unfollow.
+- **@mentions** (pick from active staff while typing) notify the person through the bell (`notifications`, kind `message:mention`) and make them a member. Mentions work in groups and direct chats too.
+- ACK, PAY, OUN, DEF and REG numbers in any message become links to the record, when it exists and the reader may see it.
+- The submission's Summary shows the newest discussion message and the count.
+
+**12c · Attachments**
+- PDF, JPEG, PNG up to 25 MB, up to 5 per message, uploaded straight to the private Blob store under `messages/{conversation id}/…` (the 11j upload path and checks). Opened through `GET /api/message-files/{id}` after checking the reader may read the conversation.
+- Images show as thumbnails, PDFs as a file card.
+
+**Data management**: a new "Messages" group in Admin › Data management (unticked by default; not part of "entries") clears every conversation, message, edit and attachment, including the stored files. A factory reset includes it. Deleting a Register entry or own-use notification deletes its discussion with it.
+
+**Not built**: email or SMS (no email in this app); voice or video; reactions; messaging people outside OGSERC staff.
+
+**Tests**: `tests/integration/messages.test.ts` (membership and access, admin reading audited, edit window, delete keeps text, unread counts, direct-pair uniqueness, no audit row per message, mentions notify, discussion access follows the record), unit tests for the reference linker.
+
 ## 12. Phase map
 
 | Phase | Delivers |
@@ -386,5 +430,6 @@ Finance records and confirms payments here, then keeps every payment in the Reve
 | 9 | Re-scope: the Registry removed; receipt, deemed receipt, ACK and sent dates moved into the Register (§11g) |
 | 10 | The four registration PDFs: acknowledgement letter, deficiency notice, EVAL-01 report, CERT-01 certificate (§11i) |
 | 11 | Payment handover to the Revenue Registry: numbered batches as Excel (11a, built); a direct feed if the Revenue Registry builds the other side (11b, proposed) (§11k) |
+| 12 | Staff messaging: direct and group messages (12a), submission discussions and @mentions (12b), attachments (12c) (§11l) |
 
 Phases 3, 4 and 6 built registry parts that Phase 9 removed again (§11a, §11b, §11d are kept as history).

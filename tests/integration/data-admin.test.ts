@@ -4,7 +4,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import type { Actor } from "../../src/server/auth/actor";
-import { auditLog, counters, holidays, listItems, notifications, payments, settings, signatories, submissions, userRoles, users } from "../../src/server/db/schema";
+import { auditLog, conversations, counters, holidays, listItems, messageEdits, messages, notifications, payments, settings, signatories, submissions, userRoles, users } from "../../src/server/db/schema";
+import { createGroup, editMessage, sendMessage, startDirect } from "../../src/server/services/messages";
 import { ServiceError } from "../../src/server/errors";
 import { clearData, dataCounts, deleteOwnUse, deletePayment, deleteSubmission } from "../../src/server/services/data-admin";
 import { createOwnUse } from "../../src/server/services/ownuse";
@@ -103,7 +104,11 @@ describe("clear data", () => {
     const staff = (await db.select().from(users)).length;
     const roles = (await db.select().from(userRoles)).length;
 
-    const all = ["register", "ownUse", "handover", "notifications", "drafts", "dailyReview", "settings", "fees", "lists", "holidays", "signatories"];
+    const chat = await startDirect(db, registration, finance.id);
+    const sent = await sendMessage(db, registration, chat, { body: "Please confirm" });
+    await editMessage(db, registration, sent.id, "Please confirm today");
+
+    const all = ["register", "ownUse", "handover", "notifications", "messages", "drafts", "dailyReview", "settings", "fees", "lists", "holidays", "signatories"];
     const r = await clearData(db, admin, all, PW);
     expect(r.restarted).toEqual(expect.arrayContaining(["ACK", "OUN", "PAY"]));
     expect(await db.select().from(counters)).toEqual([]);
@@ -114,6 +119,10 @@ describe("clear data", () => {
     expect((await db.select().from(holidays).where(eq(holidays.date, "2027-02-02")))).toEqual([]);
     expect((await db.select().from(signatories)).map((g) => [g.name, g.role, g.confirmed])).toEqual([["Jide Onakoya", "chairman_ceo", false]]);
     expect(await db.select().from(notifications)).toEqual([]);
+    expect(r.cleared.messages).toBe(1);
+    expect(await db.select().from(messages)).toEqual([]);
+    expect(await db.select().from(messageEdits)).toEqual([]);
+    expect(await db.select().from(conversations)).toEqual([]);
 
     expect((await db.select().from(users)).length).toBe(staff);
     expect((await db.select().from(userRoles)).length).toBe(roles);
@@ -128,6 +137,20 @@ describe("clear data", () => {
     await createSubmission(db, registration, filing());
     expect(await dbErrorMessage(db.delete(submissions))).toMatch(/cannot be deleted/);
     expect(await dbErrorMessage(db.delete(counters))).toMatch(/cannot be deleted/);
+  });
+
+  it("messages stay until an admin ticks Messages: clearing the entries leaves them", async () => {
+    const [admin, a, b] = await Promise.all([makeActor(db, ["admin"]), makeActor(db, ["registration"]), makeActor(db, ["finance"])]);
+    const g = await createGroup(db, a, { title: "Team", memberIds: [b.id] });
+    await sendMessage(db, b, g, { body: "Kept" });
+    expect((await dataCounts(db)).messages).toBe(1);
+    await clearData(db, admin, ["register", "ownUse", "handover", "notifications", "drafts"], PW);
+    expect((await db.select().from(messages)).map((m) => m.body)).toContain("Kept");
+    expect(await dbErrorMessage(db.delete(messages))).toMatch(/cannot be deleted/);
+    expect(await dbErrorMessage(db.delete(conversations))).toMatch(/cannot be deleted/);
+    const r = await clearData(db, admin, ["messages"], PW);
+    expect(r.cleared.messages).toBe(1);
+    expect(await db.select().from(conversations)).toEqual([]);
   });
 });
 

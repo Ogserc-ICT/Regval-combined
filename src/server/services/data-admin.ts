@@ -16,6 +16,8 @@ import { writeAudit } from "../audit";
 import type { Db, DbOrTx, Tx } from "../db/connect";
 import {
   accounts,
+  conversationMembers,
+  conversations,
   activities,
   counters,
   dailyReviewRuns,
@@ -29,6 +31,8 @@ import {
   handoverLines,
   holidays,
   listItems,
+  messageEdits,
+  messages,
   notifications,
   ownUseNotifications,
   ownUseUnits,
@@ -49,6 +53,7 @@ export const CLEAR_GROUPS = {
   ownUse: { label: "Own-use notifications", detail: "Every notification with its generator units, payments and documents checklist", recommended: true, setup: false },
   handover: { label: "Payment handover batches", detail: "Every batch prepared for the Revenue Registry. Cleared only together with Register entries and Own-use notifications, so no payment is handed over twice", recommended: true, setup: false },
   notifications: { label: "Notifications", detail: "Everyone's bell notifications", recommended: true, setup: false },
+  messages: { label: "Messages", detail: "Every staff conversation, message and earlier version of an edited message. Not ticked by default: messages are kept until an admin clears them", recommended: false, setup: false },
   drafts: { label: "Saved form drafts", detail: "Typing kept across an idle sign-out", recommended: true, setup: false },
   dailyReview: { label: "Daily review history", detail: "The record of past daily review runs (it can run again today)", recommended: false, setup: false },
   settings: { label: "Settings", detail: "Every setting back to its default, including the Effective Date placeholder", recommended: false, setup: true },
@@ -73,6 +78,7 @@ export async function dataCounts(db: DbOrTx): Promise<Record<ClearGroup, number>
     ownUse: await n(db, sql`select count(*)::int as n from ${ownUseNotifications}`),
     handover: await n(db, sql`select count(*)::int as n from ${handoverBatches}`),
     notifications: await n(db, sql`select count(*)::int as n from ${notifications}`),
+    messages: await n(db, sql`select count(*)::int as n from ${messages} where ${messages.kind} = 'text'`),
     drafts: await n(db, sql`select count(*)::int as n from ${formDrafts}`),
     dailyReview: await n(db, sql`select count(*)::int as n from ${dailyReviewRuns}`),
     settings: await n(db, sql`select count(*)::int as n from ${settings}`),
@@ -221,6 +227,7 @@ export async function clearData(db: Db, actor: Actor | null, groups: string[], p
     if (chosen.includes("register")) cleared.register = await clearSubmissions(tx, files);
     if (chosen.includes("ownUse")) cleared.ownUse = await clearOwnUse(tx);
     if (chosen.includes("notifications")) cleared.notifications = (await tx.delete(notifications).returning({ id: notifications.id })).length;
+    if (chosen.includes("messages")) cleared.messages = await clearMessages(tx);
     if (chosen.includes("drafts")) cleared.drafts = (await tx.delete(formDrafts).returning({ id: formDrafts.id })).length;
     if (chosen.includes("dailyReview")) cleared.dailyReview = (await tx.delete(dailyReviewRuns).returning({ d: dailyReviewRuns.lagosDate })).length;
     for (const g of chosen) if (CLEAR_GROUPS[g].setup) cleared[g] = await restoreSetup(tx, g, files);
@@ -345,4 +352,13 @@ export async function deletePayment(db: Db, actor: Actor | null, id: string): Pr
     });
     return p.payNo;
   });
+}
+
+/** Every conversation with its people, messages and earlier versions (Phase 12). Counts messages, not system lines. */
+async function clearMessages(tx: Tx): Promise<number> {
+  await tx.delete(messageEdits);
+  const gone = await tx.delete(messages).returning({ kind: messages.kind });
+  await tx.delete(conversationMembers);
+  await tx.delete(conversations);
+  return gone.filter((m) => m.kind === "text").length;
 }

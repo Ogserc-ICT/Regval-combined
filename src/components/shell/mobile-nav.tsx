@@ -9,6 +9,7 @@ import { Logo } from "@/components/logo";
 import { cn } from "@/lib/cn";
 import type { NavGroup } from "./nav";
 import { isActive, NAV_ICONS } from "./nav-icons";
+import { UnreadBadge } from "./unread-messages";
 
 /**
  * The phone/tablet menu (below md). The drawer is portalled to <body>: the sticky header uses
@@ -107,7 +108,8 @@ export function MobileNav({ groups, userName, userRoles }: { groups: NavGroup[];
                                   )}
                                 >
                                   <Icon className="h-4 w-4 shrink-0" />
-                                  <span className="truncate">{i.label}</span>
+                                  <span className="flex-1 truncate">{i.label}</span>
+                                  {i.badge ? <UnreadBadge /> : null}
                                 </Link>
                               )}
                             </li>

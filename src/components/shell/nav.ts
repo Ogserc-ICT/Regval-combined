@@ -6,13 +6,16 @@ import type { Permission } from "@/domain/roles";
 
 export type NavIcon =
   | "dashboard" | "register" | "payments" | "documents" | "evaluation" | "ownuse" | "reports" | "audit"
-  | "settings" | "holidays" | "users" | "signatories" | "review" | "reference" | "exports" | "data" | "golive";
+  | "settings" | "holidays" | "users" | "signatories" | "review" | "reference" | "exports" | "data" | "golive"
+  | "messages" | "adminMessages";
 
 export type NavItem = {
   label: string;
   href: string;
   icon: NavIcon;
   permission: Permission;
+  /** Shows the unread messages count. */
+  badge?: "messages";
   /** The phase that builds it, while it is not built. */
   phase?: number;
 };
@@ -22,7 +25,10 @@ export type NavGroup = { label: string; items: NavItem[] };
 export const NAV: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/dashboard", icon: "dashboard", permission: "registers:read" }],
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: "dashboard", permission: "registers:read" },
+      { label: "Messages", href: "/messages", icon: "messages", permission: "messages:use", badge: "messages" },
+    ],
   },
   {
     label: "Registration",
@@ -51,6 +57,7 @@ export const NAV: NavGroup[] = [
       { label: "Staff & roles", href: "/admin/users", icon: "users", permission: "users:manage" },
       { label: "Daily review", href: "/admin/daily-review", icon: "review", permission: "registers:read" },
       { label: "Export registers", href: "/admin/exports", icon: "exports", permission: "registers:export" },
+      { label: "Messages (all staff)", href: "/admin/messages", icon: "adminMessages", permission: "messages:admin" },
       { label: "Data management", href: "/admin/data", icon: "data", permission: "data:clear" },
       { label: "Go-live checks", href: "/admin/go-live", icon: "golive", permission: "settings:write" },
     ],

@@ -1,0 +1,94 @@
+"use server";
+
+/**
+ * Messaging actions (docs/PLAN.md §11l). Each one is checked again by the
+ * service: who may post, edit, delete or change a group is decided there.
+ * Plain arguments, not FormData: the Messages screen calls them directly.
+ */
+import { revalidatePath } from "next/cache";
+import { getCurrentActor } from "@/server/auth/session";
+import { db } from "@/server/db/client";
+import { toResult, type ActionResult } from "@/server/errors";
+import type { MessageItem } from "@/lib/messages";
+import {
+  addGroupMembers,
+  createGroup,
+  deleteMessage,
+  editMessage,
+  leaveGroup,
+  markConversationRead,
+  removeGroupMember,
+  renameGroup,
+  sendMessage,
+  setConversationMuted,
+  startDirect,
+} from "@/server/services/messages";
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 100) : []);
+const num = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : 0);
+
+export async function startDirectAction(userId: string): Promise<ActionResult<string>> {
+  const actor = await getCurrentActor();
+  return toResult(() => startDirect(db, actor, str(userId)));
+}
+
+export async function createGroupAction(title: string, memberIds: string[]): Promise<ActionResult<string>> {
+  const actor = await getCurrentActor();
+  return toResult(() => createGroup(db, actor, { title: str(title), memberIds: ids(memberIds) }));
+}
+
+export async function sendMessageAction(conversationId: string, body: string, replyToId: number | null): Promise<ActionResult<MessageItem>> {
+  const actor = await getCurrentActor();
+  return toResult(() => sendMessage(db, actor, str(conversationId), { body: str(body), replyToId: num(replyToId) || null }));
+}
+
+export async function editMessageAction(id: number, body: string): Promise<ActionResult<MessageItem>> {
+  const actor = await getCurrentActor();
+  return toResult(() => editMessage(db, actor, num(id), str(body)));
+}
+
+/** The sender deletes their own; an admin anyone's, with a reason (audited). */
+export async function deleteMessageAction(id: number, reason?: string): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  const res = await toResult(() => deleteMessage(db, actor, num(id), str(reason)));
+  if (res.ok && reason) revalidatePath("/admin/messages", "layout");
+  return res;
+}
+
+export async function markConversationReadAction(conversationId: string, upTo: number): Promise<void> {
+  const actor = await getCurrentActor();
+  if (!actor) return;
+  await markConversationRead(db, actor, str(conversationId), num(upTo));
+}
+
+export async function setConversationMutedAction(conversationId: string, muted: boolean): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  return toResult(() => setConversationMuted(db, actor, str(conversationId), muted === true));
+}
+
+export async function renameGroupAction(conversationId: string, title: string): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  const res = await toResult(() => renameGroup(db, actor, str(conversationId), str(title)));
+  if (res.ok) revalidatePath("/admin/messages", "layout");
+  return res;
+}
+
+export async function addGroupMembersAction(conversationId: string, userIds: string[]): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  const res = await toResult(() => addGroupMembers(db, actor, str(conversationId), ids(userIds)));
+  if (res.ok) revalidatePath("/admin/messages", "layout");
+  return res;
+}
+
+export async function removeGroupMemberAction(conversationId: string, userId: string): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  const res = await toResult(() => removeGroupMember(db, actor, str(conversationId), str(userId)));
+  if (res.ok) revalidatePath("/admin/messages", "layout");
+  return res;
+}
+
+export async function leaveGroupAction(conversationId: string): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  return toResult(() => leaveGroup(db, actor, str(conversationId)));
+}

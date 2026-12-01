@@ -8,6 +8,7 @@ import { Logo, LogoMark } from "@/components/logo";
 import { cn } from "@/lib/cn";
 import type { NavGroup } from "./nav";
 import { isActive, NAV_ICONS } from "./nav-icons";
+import { UnreadBadge } from "./unread-messages";
 
 export function Sidebar({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
@@ -77,8 +78,12 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
                       aria-current={active ? "page" : undefined}
                       title={collapsed ? item.label : undefined}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      <span className="relative shrink-0">
+                        <Icon className="h-4 w-4" />
+                        {item.badge && collapsed ? <UnreadBadge className="absolute -right-2.5 -top-2 ring-2 ring-bg-subtle" /> : null}
+                      </span>
+                      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                      {item.badge && !collapsed ? <UnreadBadge /> : null}
                     </Link>
                   </li>
                 );

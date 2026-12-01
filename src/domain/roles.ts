@@ -71,6 +71,11 @@ export const PERMISSIONS = {
   "registers:export": ["admin"],
   /** Admin › Data management: clear registers (up to a factory reset) and delete entries. */
   "data:clear": ["admin"],
+  // Messaging (Phase 12, docs/PLAN.md §11l)
+  /** Send and read messages in one's own conversations: every member of staff. */
+  "messages:use": ["registration", "evaluator", "supervisor", "approver", "finance", "admin", "viewer"],
+  /** Admin › Messages: read every conversation (audited), delete any message, manage any group. */
+  "messages:admin": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

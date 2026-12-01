@@ -5,83 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { markNotificationsReadAction, setNotificationSoundAction } from "@/app/(app)/_notifications/actions";
+import { away, chime, claimAlert, desktopState, popUp, setDesktopAlerts, unlockAudio, type DesktopState } from "@/lib/alerts";
 import { cn } from "@/lib/cn";
 import { PULSE_EVENT, type NotificationItem, type Pulse } from "@/lib/pulse";
 
-// ---------------------------------------------------------------- sound (Web Audio, no file)
-
-let audioCtx: AudioContext | null = null;
-
-/** Browsers only allow sound after a click or key press on the page; this runs on the first one. */
-function unlockAudio() {
-  try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctx) return;
-      audioCtx = new Ctx();
-    }
-    if (audioCtx.state === "suspended") void audioCtx.resume();
-  } catch {
-    // No audio on this device.
-  }
-}
-
-/** A short two-note chime. */
-function chime() {
-  const c = audioCtx;
-  if (!c || c.state !== "running") return;
-  const t0 = c.currentTime;
-  for (const [freq, at] of [
-    [880, 0],
-    [1318.5, 0.13],
-  ] as const) {
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = "sine";
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t0 + at);
-    gain.gain.exponentialRampToValueAtTime(0.22, t0 + at + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.7);
-    osc.connect(gain).connect(c.destination);
-    osc.start(t0 + at);
-    osc.stop(t0 + at + 0.75);
-  }
-}
-
-// ---------------------------------------------------------------- per-browser bits (storage may be blocked)
-
-const DESKTOP_KEY = "ogserc:desktop-alerts";
 const ALERTED_KEY = "ogserc:last-alerted";
-
-function readStore(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function writeStore(key: string, value: string | null) {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // Private window or blocked storage: the preference just isn't remembered.
-  }
-}
-
-/** With several tabs open, only the first to see a notification chimes and pops up. */
-function claimAlert(id: string): boolean {
-  if (readStore(ALERTED_KEY) === id) return false;
-  writeStore(ALERTED_KEY, id);
-  return true;
-}
-
-type DesktopState = "unsupported" | "denied" | "on" | "off";
-function desktopState(): DesktopState {
-  if (typeof Notification === "undefined") return "unsupported";
-  if (Notification.permission === "denied") return "denied";
-  return Notification.permission === "granted" && readStore(DESKTOP_KEY) === "on" ? "on" : "off";
-}
 
 // ---------------------------------------------------------------- display
 
@@ -141,22 +69,14 @@ export function NotificationBell({ initialUnread, initialNewestAt, initialSound 
       setRinging(true);
       window.setTimeout(() => setRinging(false), 1200);
       if (openRef.current) void load();
-      if (!claimAlert(n.id)) return;
+      if (!claimAlert(ALERTED_KEY, n.id)) return;
       if (soundRef.current) chime();
-      const away = document.visibilityState !== "visible" || !document.hasFocus();
-      if (away && desktopState() === "on") {
-        try {
-          // Title and reference only: a pop-up can be seen by anyone near the screen.
-          const pop = new Notification("OGSERC", { body: n.title, tag: n.id, icon: "/icon.png" });
-          pop.onclick = () => {
-            window.focus();
-            void markNotificationsReadAction([n.id]);
-            router.push(n.href);
-            pop.close();
-          };
-        } catch {
-          // Some mobile browsers only allow pop-ups from a service worker.
-        }
+      if (away()) {
+        // Title and reference only: a pop-up can be seen by anyone near the screen.
+        popUp("OGSERC", n.title, n.id, () => {
+          void markNotificationsReadAction([n.id]);
+          router.push(n.href);
+        });
       }
     };
     window.addEventListener(PULSE_EVENT, onPulse);
@@ -220,15 +140,7 @@ export function NotificationBell({ initialUnread, initialNewestAt, initialSound 
   }
 
   async function toggleDesktop() {
-    if (desktop === "on") {
-      writeStore(DESKTOP_KEY, null);
-      setDesktop("off");
-      return;
-    }
-    if (typeof Notification === "undefined") return;
-    const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-    if (permission === "granted") writeStore(DESKTOP_KEY, "on");
-    setDesktop(desktopState());
+    setDesktop(await setDesktopAlerts(desktop !== "on"));
   }
 
   const has = unread > 0;

@@ -3,7 +3,7 @@
 import { RefreshCw } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { PULSE_EVENT, type Pulse } from "@/lib/pulse";
+import { PULSE_EVENT, PULSE_NOW_EVENT, type Pulse } from "@/lib/pulse";
 
 const POLL_MS = 5000;
 const HIDDEN_POLL_MS = 30_000;
@@ -26,8 +26,8 @@ export function LiveUpdates() {
   useEffect(() => {
     const onInput = (e: Event) => {
       const el = e.target as Element | null;
-      // Search and filter boxes are not work in progress.
-      if (el?.closest?.("form") && !el.closest('form[role="search"]')) dirtyOn.current = window.location.pathname;
+      // Search and filter boxes, and the message composer (it is drawn by the browser, not the server), are not work in progress.
+      if (el?.closest?.("form") && !el.closest('form[role="search"], form[data-live-ignore]')) dirtyOn.current = window.location.pathname;
     };
     const onSubmit = () => {
       dirtyOn.current = null;
@@ -94,11 +94,13 @@ export function LiveUpdates() {
     const onVisible = () => void tick();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);
+    window.addEventListener(PULSE_NOW_EVENT, onVisible);
     return () => {
       stopped = true;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
+      window.removeEventListener(PULSE_NOW_EVENT, onVisible);
     };
   }, [router]);
 
