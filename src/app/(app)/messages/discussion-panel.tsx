@@ -5,27 +5,27 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { DiscussionPage, StaffOption } from "@/lib/messages";
 import { PULSE_NOW_EVENT } from "@/lib/pulse";
-import { followDiscussionAction, postInDiscussionAction } from "./actions";
+import { followDiscussionAction, openDiscussionAction, postInDiscussionAction } from "./actions";
 import { Avatar } from "./avatar";
-import { Composer, ConversationPane, failure, FollowButton } from "./conversation-pane";
+import { Composer, ConversationPane, failure, FollowButton, type Storage } from "./conversation-pane";
 
 /**
  * A record's Discussion (docs/PLAN.md §11l, 12b): everyone who may read the record
  * reads and posts here. The conversation is made by the first message or Follow.
  */
-export function DiscussionPanel({ meId, discussion, staff }: { meId: string; discussion: DiscussionPage; staff: StaffOption[] }) {
+export function DiscussionPanel({ meId, discussion, staff, storage = null }: { meId: string; discussion: DiscussionPage; staff: StaffOption[]; storage?: Storage }) {
   return (
     <div id="discussion" className="flex h-[min(40rem,75dvh)] min-h-[24rem] scroll-mt-20 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card">
       {discussion.page ? (
-        <ConversationPane key={discussion.page.conversation.id} meId={meId} initial={discussion.page} staff={staff} />
+        <ConversationPane key={discussion.page.conversation.id} meId={meId} initial={discussion.page} staff={staff} storage={storage} />
       ) : (
-        <NotStarted meId={meId} discussion={discussion} staff={staff} />
+        <NotStarted meId={meId} discussion={discussion} staff={staff} storage={storage} />
       )}
     </div>
   );
 }
 
-function NotStarted({ discussion, staff }: { meId: string; discussion: DiscussionPage; staff: StaffOption[] }) {
+function NotStarted({ discussion, staff, storage }: { meId: string; discussion: DiscussionPage; staff: StaffOption[]; storage: Storage }) {
   const router = useRouter();
   const { subject } = discussion;
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +66,13 @@ function NotStarted({ discussion, staff }: { meId: string; discussion: Discussio
         </div>
       ) : null}
       <Composer
-        onSend={(text) => postInDiscussionAction(subject.type, subject.id, text, null)}
+        onSend={(text, _reply, files) => postInDiscussionAction(subject.type, subject.id, text, null, files)}
+        storage={storage}
+        folder={async () => {
+          const res = await openDiscussionAction(subject.type, subject.id);
+          if (!res.ok) throw new Error(failure(res));
+          return res.data;
+        }}
         mentionable={staff.map((p) => ({ id: p.id, name: p.name }))}
         hint="Write to everyone on this record. Type @ to mention someone."
         replyTo={null}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { can } from "@/server/auth/actor";
 import { requirePermission } from "@/server/auth/session";
+import { blobMode } from "@/server/blob";
 import { all } from "@/server/db/connect";
 import { db } from "@/server/db/client";
 import { ServiceError } from "@/server/errors";
@@ -25,5 +26,5 @@ export default async function ConversationPage({ params }: PageProps<"/messages/
   // A record's discussion is read on the record.
   if (open.conversation.kind === "submission") redirect(open.conversation.href);
   const [list, staff] = await all(db, [() => listConversations(db, actor), () => staffDirectory(db, actor)]);
-  return <MessagesShell meId={actor.id} initialList={list} staff={staff} open={open} />;
+  return <MessagesShell meId={actor.id} initialList={list} staff={staff} open={open} storage={blobMode()} />;
 }

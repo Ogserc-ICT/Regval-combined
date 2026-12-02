@@ -27,6 +27,7 @@ import { ownUseDocumentAction, ownUseFlagAction, registerOwnUseAction, saveDraft
 import { OwnUseForm } from "../own-use-form";
 import { loadDiscussion, staffDirectory } from "@/server/services/messages";
 import { DiscussionPanel } from "../../messages/discussion-panel";
+import { blobMode } from "@/server/blob";
 
 export const metadata: Metadata = { title: "Own-use notification" };
 
@@ -226,7 +227,7 @@ export default async function OwnUseDetailPage({ params, searchParams }: PagePro
       </Card>
       {discussion ? (
         <div className="mt-6">
-          <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} />
+          <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} storage={blobMode()} />
         </div>
       ) : null}
       {can(actor, "data:clear") ? (

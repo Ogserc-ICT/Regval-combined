@@ -31,7 +31,9 @@ import {
   type ConversationSummary,
   type DiscussionPage,
   type DiscussionSummary,
+  type AttachmentRef,
   type MentionItem,
+  type MessageFileItem,
   type ConversationView,
   type MemberItem,
   type MessageAlert,
@@ -47,10 +49,12 @@ import { mentionsIn, referenceCandidates } from "@/lib/message-text";
 import { auditActor, authorize, can, type Actor } from "../auth/actor";
 import { writeAudit } from "../audit";
 import { all, type Db, type DbOrTx, type Tx } from "../db/connect";
-import { auditLog, conversationMembers, conversations, deficiencyNotices, messageEdits, messages, ownUseNotifications, payments, submissions, userRoles, users } from "../db/schema";
+import { auditLog, conversationMembers, conversations, deficiencyNotices, messageEdits, messageFiles, messages, ownUseNotifications, payments, submissions, userRoles, users } from "../db/schema";
 import { blocked, forbidden, invalid, notFound, Problems } from "../errors";
 import { lagosToday } from "../time";
 import { notify } from "./notifications";
+import { blobStore, type FileStore } from "../blob";
+import { inMessageFolder, MESSAGE_FILE_MAX_BYTES, MESSAGE_FILE_TYPES, MESSAGE_FILES_MAX, messageFileProblems } from "@/domain/files";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
@@ -64,13 +68,14 @@ const isActiveUser = sql<boolean>`(${users.active} and ${users.removedAt} is nul
 // ---------------------------------------------------------------- text
 
 /** Plain text: line endings unified, trailing spaces and blank edges trimmed. */
-export function cleanBody(raw: unknown): string {
+export function cleanBody(raw: unknown, allowEmpty = false): string {
   const text = (typeof raw === "string" ? raw : "")
     .replace(/\r\n?/g, "\n")
     .replace(/[ \t]+$/gm, "")
     .replace(/^\n+|\n+$/g, "");
   const p = new Problems();
-  if (!text.trim()) p.field("body", "Type a message.");
+  if (!text.trim() && allowEmpty) return "";
+  if (!text.trim() && !allowEmpty) p.field("body", "Type a message.");
   else if (text.length > MESSAGE_MAX) p.field("body", `A message can be at most ${MESSAGE_MAX.toLocaleString("en-GB")} characters (this one is ${text.length.toLocaleString("en-GB")}).`);
   p.throwIfAny();
   return text;
@@ -379,7 +384,8 @@ async function loadItems(db: DbOrTx, where: SQL | undefined, order: "asc" | "des
   const mentionIds = [...new Set(rows.flatMap((r) => (r.m.deletedAt ? [] : r.m.mentions)))];
   const refs = new Map(rows.filter((r) => !r.m.deletedAt && r.m.kind === "text").map((r) => [r.m.id, referenceCandidates(r.m.body)]));
   const allRefs = [...new Set([...refs.values()].flat())];
-  const [replies, edits, mentioned, links] = await all(db, [
+  const withFiles = rows.filter((r) => adminMode || !r.m.deletedAt).map((r) => r.m.id);
+  const [replies, edits, mentioned, links, fileRows] = await all(db, [
     () =>
       replyIds.length
         ? db
@@ -391,6 +397,14 @@ async function loadItems(db: DbOrTx, where: SQL | undefined, order: "asc" | "des
     () => (editedIds.length ? db.select().from(messageEdits).where(inArray(messageEdits.messageId, editedIds)).orderBy(asc(messageEdits.id)) : Promise.resolve([])),
     () => (mentionIds.length ? db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, mentionIds)) : Promise.resolve([])),
     () => resolveReferences(db, allRefs),
+    () =>
+      withFiles.length
+        ? db
+            .select({ id: messageFiles.id, messageId: messageFiles.messageId, name: messageFiles.fileName, contentType: messageFiles.contentType, size: messageFiles.sizeBytes })
+            .from(messageFiles)
+            .where(inArray(messageFiles.messageId, withFiles))
+            .orderBy(asc(messageFiles.position))
+        : Promise.resolve([]),
   ]);
   const names = new Map(mentioned.map((u) => [u.id, u.name]));
   const replyMap = new Map(replies.map((r) => [Number(r.id), r]));
@@ -406,8 +420,9 @@ async function loadItems(db: DbOrTx, where: SQL | undefined, order: "asc" | "des
       editedAt: m.editedAt?.toISOString() ?? null,
       deleted: !!m.deletedAt,
       deletedByName: m.deletedAt ? (deletedByName ?? null) : null,
-      replyTo: reply ? { id: Number(reply.id), senderName: reply.senderName, body: reply.deletedAt ? null : truncate(reply.body, 140) } : null,
+      replyTo: reply ? { id: Number(reply.id), senderName: reply.senderName, body: reply.deletedAt ? null : truncate(reply.body, 140) || "A file" } : null,
       mentions: m.deletedAt ? [] : m.mentions.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)! })),
+      files: fileRows.filter((f) => Number(f.messageId) === Number(m.id)).map((f): MessageFileItem => ({ id: f.id, name: f.name, contentType: f.contentType, size: Number(f.size) })),
       links: Object.fromEntries((refs.get(m.id) ?? []).filter((r) => links[r]).map((r) => [r, links[r]])),
       rev: Number(m.rev),
     };
@@ -509,9 +524,29 @@ async function systemLine(tx: Tx, conversationId: string, actor: Actor, body: st
 
 // ---------------------------------------------------------------- posting
 
-export async function sendMessage(db: Db, actor: Actor | null, conversationId: string, input: { body: unknown; replyToId?: number | null }): Promise<MessageItem> {
+export type SendInput = { body: unknown; replyToId?: number | null; attachments?: AttachmentRef[] };
+
+/** A message: text, files (12c) or both. Files must already be in the conversation's Blob folder. */
+export async function sendMessage(db: Db, actor: Actor | null, conversationId: string, input: SendInput, store: FileStore = blobStore): Promise<MessageItem> {
   authorize(actor, "messages:use");
-  const body = cleanBody(input.body);
+  const refs = cleanAttachments(input.attachments);
+  const body = cleanBody(input.body, refs.length > 0);
+  let files: CheckedFile[] = [];
+  if (refs.length) {
+    const c0 = await getConversation(db, conversationId);
+    await requirePoster(db, actor, c0);
+    files = await checkAttachments(c0.id, refs, store);
+  }
+  try {
+    return await postIt(db, actor, conversationId, body, input.replyToId ?? null, files);
+  } catch (e) {
+    await store.remove(files.map((f) => f.pathname));
+    throw e;
+  }
+}
+
+async function postIt(db: Db, actor: Actor, conversationId: string, body: string, replyToIdIn: number | null, files: CheckedFile[]): Promise<MessageItem> {
+  const input = { replyToId: replyToIdIn };
   return db.transaction(async (tx) => {
     const c = await getConversation(tx, conversationId);
     const me = await requirePoster(tx, actor, c);
@@ -537,6 +572,11 @@ export async function sendMessage(db: Db, actor: Actor | null, conversationId: s
       .insert(messages)
       .values({ conversationId: c.id, senderId: actor.id, body, replyToId, mentions: mentioned.map((p) => p.id) })
       .returning({ id: messages.id, createdAt: messages.createdAt });
+    if (files.length) {
+      await tx.insert(messageFiles).values(
+        files.map((f, position) => ({ messageId: Number(m.id), conversationId: c.id, blobPath: f.pathname, fileName: f.fileName, contentType: f.contentType, sizeBytes: f.size, position, uploadedBy: actor.id })),
+      );
+    }
     await tx.update(conversations).set({ lastMessageAt: m.createdAt }).where(eq(conversations.id, c.id));
     if (c.kind === "submission") {
       // Posting follows the discussion; being @mentioned does too, with this message unread.
@@ -805,7 +845,7 @@ export async function listConversations(db: DbOrTx, actor: Actor | null): Promis
       href: subject?.href ?? conversationHref(x.id),
       others: others.filter((o) => !o.left).map((o) => o.name),
       last: x.lm_at
-        ? { senderName: x.lm_sender ?? "", body: x.lm_deleted ? null : truncate(x.lm_body ?? "", 120), kind: x.lm_kind ?? "text", createdAt: new Date(x.lm_at).toISOString(), mine: x.lm_sender_id === actor.id }
+        ? { senderName: x.lm_sender ?? "", body: x.lm_deleted ? null : truncate(x.lm_body ?? "", 120) || "Sent a file", kind: x.lm_kind ?? "text", createdAt: new Date(x.lm_at).toISOString(), mine: x.lm_sender_id === actor.id }
         : null,
       lastMessageAt: x.last_message_at ? new Date(x.last_message_at).toISOString() : null,
       unread: Number(x.unread),
@@ -843,7 +883,7 @@ export async function messagesPulse(db: DbOrTx, userId: string): Promise<Message
       conversationId: n.conversation_id,
       senderName: n.sender,
       title: n.kind === "group" ? `${n.sender} in ${n.title ?? "a group"}` : subject ? `${n.sender} on ${subject.reference}` : n.sender,
-      preview: truncate(firstLine(n.body), 100),
+      preview: truncate(firstLine(n.body), 100) || "Sent a file",
       href: subject?.href ?? conversationHref(n.conversation_id),
     };
   }
@@ -983,14 +1023,15 @@ export async function postInDiscussion(
   actor: Actor | null,
   type: SubjectType,
   id: string,
-  input: { body: unknown; replyToId?: number | null },
+  input: SendInput,
+  store: FileStore = blobStore,
 ): Promise<{ conversationId: string; message: MessageItem }> {
   authorize(actor, "messages:use");
   authorize(actor, "registers:read");
-  cleanBody(input.body); // an empty message starts nothing
+  cleanBody(input.body, (input.attachments?.length ?? 0) > 0); // an empty message starts nothing
   const subject = await getSubject(db, type, id);
   const c = await ensureDiscussion(db, actor, subject);
-  return { conversationId: c.id, message: await sendMessage(db, actor, c.id, input) };
+  return { conversationId: c.id, message: await sendMessage(db, actor, c.id, input, store) };
 }
 
 /** Follow (unread counts, chime and pop-up) or unfollow a record's discussion. */
@@ -1037,8 +1078,90 @@ export async function discussionSummary(db: DbOrTx, actor: Actor | null, type: S
   ]);
   return {
     count: Number(n?.n ?? 0),
-    last: last ? { senderName: last.senderName, body: truncate(last.body, 200), createdAt: last.createdAt.toISOString() } : null,
+    last: last ? { senderName: last.senderName, body: truncate(last.body, 200) || "Sent a file", createdAt: last.createdAt.toISOString() } : null,
     following: members.some((m) => m.userId === actor.id),
     followers: members.length,
   };
+}
+
+// ---------------------------------------------------------------- files sent with messages (12c)
+
+type CheckedFile = { pathname: string; fileName: string; contentType: string; size: number };
+
+function cleanAttachments(raw: unknown): AttachmentRef[] {
+  if (!Array.isArray(raw)) return [];
+  const refs = raw
+    .filter((r): r is AttachmentRef => !!r && typeof r === "object" && typeof (r as AttachmentRef).pathname === "string")
+    .map((r) => ({ pathname: r.pathname.trim(), fileName: (typeof r.fileName === "string" ? r.fileName : "").trim().slice(0, 200) }));
+  const unique = [...new Map(refs.map((r) => [r.pathname, r])).values()];
+  if (unique.length > MESSAGE_FILES_MAX) throw invalid({ attachments: [`A message can carry at most ${MESSAGE_FILES_MAX} files (${unique.length} chosen).`] });
+  return unique;
+}
+
+/** Checks each uploaded file in the store; any problem removes them all, with every reason given. */
+async function checkAttachments(conversationId: string, refs: AttachmentRef[], store: FileStore): Promise<CheckedFile[]> {
+  if (refs.some((r) => !inMessageFolder(conversationId, r.pathname))) throw blocked("Those files were not uploaded for this conversation.");
+  const stats = await Promise.all(refs.map((r) => store.stat(r.pathname)));
+  const files = refs.map((r, i) => {
+    const st = stats[i];
+    const contentType = st ? st.contentType.split(";")[0].trim().toLowerCase() : null;
+    return { pathname: r.pathname, fileName: r.fileName || r.pathname.split("/").pop()!, contentType, size: st?.size ?? -1 };
+  });
+  const p = new Problems();
+  for (const f of files) if (f.size < 0) p.reason(`The upload of ${f.fileName} did not finish. Try again.`);
+  for (const r of messageFileProblems(files.filter((f) => f.size >= 0).map((f) => ({ name: f.fileName, type: f.contentType, size: f.size })))) p.reason(r);
+  if (p.any) {
+    await store.remove(refs.map((r) => r.pathname));
+    p.throwIfAny();
+  }
+  return files.map((f) => ({ ...f, contentType: f.contentType! }));
+}
+
+/**
+ * Before the browser is given an upload token: the person may post in this
+ * conversation, and the file goes in its folder. Returns the token's limits.
+ */
+export async function authorizeMessageUpload(db: DbOrTx, actor: Actor | null, conversationId: string, pathname: string) {
+  authorize(actor, "messages:use");
+  const c = await getConversation(db, conversationId);
+  await requirePoster(db, actor, c);
+  if (!inMessageFolder(c.id, pathname)) throw blocked("That upload path is not allowed.");
+  return { allowedContentTypes: Object.keys(MESSAGE_FILE_TYPES), maximumSizeInBytes: MESSAGE_FILE_MAX_BYTES, addRandomSuffix: false };
+}
+
+/**
+ * A message file to stream: to someone who may read the conversation (and saw
+ * the message: not deleted, not after they left), or to an admin. Null otherwise.
+ */
+export async function openMessageFile(db: DbOrTx, actor: Actor | null, fileId: string, store: FileStore = blobStore) {
+  authorize(actor, "messages:use");
+  if (!isUuid(fileId)) return null;
+  const [row] = await db
+    .select({ f: messageFiles, deletedAt: messages.deletedAt, createdAt: messages.createdAt })
+    .from(messageFiles)
+    .innerJoin(messages, eq(messages.id, messageFiles.messageId))
+    .where(eq(messageFiles.id, fileId));
+  if (!row) return null;
+  if (!can(actor, "messages:admin")) {
+    const c = await getConversation(db, row.f.conversationId);
+    let me: Member | null;
+    try {
+      me = await requireReader(db, actor, c);
+    } catch {
+      return null;
+    }
+    if (row.deletedAt) return null;
+    if (c.kind !== "submission" && me?.leftAt && row.createdAt > me.leftAt) return null;
+  }
+  const body = await store.open(row.f.blobPath);
+  return body ? { file: row.f, ...body } : null;
+}
+
+
+/** The id of a record's discussion, started (empty) if needed: files are uploaded into its folder before the first message is sent. */
+export async function openDiscussion(db: DbOrTx, actor: Actor | null, type: SubjectType, id: string): Promise<string> {
+  authorize(actor, "messages:use");
+  authorize(actor, "registers:read");
+  const subject = await getSubject(db, type, id);
+  return (await ensureDiscussion(db, actor, subject)).id;
 }

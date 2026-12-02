@@ -23,6 +23,13 @@ export const discussionHref = (type: SubjectType, id: string) => (type === "subm
 
 export type MentionItem = { id: string; name: string };
 
+/** A file sent with a message (12c), opened through /api/message-files/{id}. */
+export type MessageFileItem = { id: string; name: string; contentType: string; size: number };
+export const messageFileHref = (id: string, download = false) => `/api/message-files/${id}${download ? "?download=1" : ""}`;
+
+/** A file the browser has put in the Blob store, to send with a message. */
+export type AttachmentRef = { pathname: string; fileName: string };
+
 export type MessageItem = {
   id: number;
   kind: "text" | "system";
@@ -42,6 +49,8 @@ export type MessageItem = {
   replyTo: { id: number; senderName: string; body: string | null } | null;
   /** People @mentioned in it (12b). */
   mentions: MentionItem[];
+  /** Files sent with it (12c); none once deleted, except for an admin reading. */
+  files: MessageFileItem[];
   /** Reference numbers in it that exist, upper-cased, and where each leads (12b). */
   links: Record<string, string>;
   rev: number;

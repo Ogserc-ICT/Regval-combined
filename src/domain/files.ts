@@ -43,6 +43,10 @@ export const inSubmissionFolder = (submissionId: string, pathname: string) =>
  * with the same name apart; the path is fixed before upload so a presigned URL can be scoped to it.
  */
 export function uploadPathname(submissionId: string, fileName: string, unique: string): string {
+  return pathIn(filePrefix(submissionId), fileName, unique);
+}
+
+function pathIn(prefix: string, fileName: string, unique: string): string {
   const dot = fileName.lastIndexOf(".");
   const ext = dot > 0 ? fileName.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) : "";
   const stem = (dot > 0 ? fileName.slice(0, dot) : fileName)
@@ -50,11 +54,46 @@ export function uploadPathname(submissionId: string, fileName: string, unique: s
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
   const tag = unique.replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
-  return `${filePrefix(submissionId)}${stem || "file"}${tag ? `-${tag}` : ""}${ext ? `.${ext}` : ""}`;
+  return `${prefix}${stem || "file"}${tag ? `-${tag}` : ""}${ext ? `.${ext}` : ""}`;
 }
 
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// ---------------------------------------------------------------- files sent with a message (12c)
+
+export const MESSAGE_FILE_MAX_BYTES = 25 * 1024 * 1024;
+export const MESSAGE_FILES_MAX = 5;
+/** Browsers show all three inline: images as thumbnails, PDFs in their viewer. */
+export const MESSAGE_FILE_TYPES: Record<string, string> = { "application/pdf": "PDF", "image/jpeg": "JPEG", "image/png": "PNG" };
+export const MESSAGE_ACCEPT = [".pdf", ".jpg", ".jpeg", ".png", ...Object.keys(MESSAGE_FILE_TYPES)].join(",");
+
+/** The media type for a message file, or null when it is not a PDF, JPEG or PNG. */
+export function messageFileType(name: string, browserType: string): string | null {
+  const t = fileContentType(name, browserType);
+  return t && MESSAGE_FILE_TYPES[t] ? t : null;
+}
+
+export const messageFilePrefix = (conversationId: string) => `messages/${conversationId}/`;
+
+export const inMessageFolder = (conversationId: string, pathname: string) =>
+  pathname.startsWith(messageFilePrefix(conversationId)) && !pathname.includes("..") && !pathname.slice(messageFilePrefix(conversationId).length).includes("/");
+
+export function messageUploadPathname(conversationId: string, fileName: string, unique: string): string {
+  return pathIn(messageFilePrefix(conversationId), fileName, unique);
+}
+
+/** Every reason a set of chosen files cannot be sent (checked in the browser and again on the server). */
+export function messageFileProblems(files: { name: string; type: string | null; size: number }[]): string[] {
+  const out: string[] = [];
+  if (files.length > MESSAGE_FILES_MAX) out.push(`A message can carry at most ${MESSAGE_FILES_MAX} files (${files.length} chosen).`);
+  for (const f of files) {
+    if (!f.type || !MESSAGE_FILE_TYPES[f.type]) out.push(`${f.name} is not a PDF, JPEG or PNG file.`);
+    else if (f.size > MESSAGE_FILE_MAX_BYTES) out.push(`${f.name} is ${formatBytes(f.size)}; the limit is ${formatBytes(MESSAGE_FILE_MAX_BYTES)}.`);
+    else if (f.size === 0) out.push(`${f.name} is empty.`);
+  }
+  return out;
 }

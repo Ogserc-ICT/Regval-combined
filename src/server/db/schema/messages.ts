@@ -6,7 +6,7 @@
  * asks only for what changed since the `rev` it last saw.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, check, index, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, index, integer, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 
 export const messageRevSeq = pgSequence("message_rev_seq", { startWith: 1, increment: 1 });
@@ -82,6 +82,7 @@ export const messages = pgTable(
     senderId: uuid("sender_id")
       .notNull()
       .references(() => users.id),
+    /** Empty only when the message is files alone (12c). */
     body: text("body").notNull(),
     replyToId: bigint("reply_to_id", { mode: "number" }),
     /** People @mentioned (12b); each is notified once, when first mentioned. */
@@ -99,7 +100,7 @@ export const messages = pgTable(
   },
   (t) => [
     check("messages_kind_check", sql`${t.kind} in ('text', 'system')`),
-    check("messages_body_length_check", sql`char_length(${t.body}) between 1 and 4000`),
+    check("messages_body_length_check", sql`char_length(${t.body}) <= 4000`),
     index("messages_conversation_idx").on(t.conversationId, t.id),
     index("messages_conversation_rev_idx").on(t.conversationId, t.rev),
   ],
@@ -117,4 +118,32 @@ export const messageEdits = pgTable(
     editedAt: timestamp("edited_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("message_edits_message_idx").on(t.messageId)],
+);
+
+/**
+ * Files sent with a message (12c): PDF, JPEG or PNG, up to 5 per message, kept in
+ * the private Blob store under messages/{conversation id}/. A deleted message's
+ * files stay stored (an admin can still open them); only clearing erases them.
+ */
+export const messageFiles = pgTable(
+  "message_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    messageId: bigint("message_id", { mode: "number" })
+      .notNull()
+      .references(() => messages.id),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id),
+    blobPath: text("blob_path").notNull().unique(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    position: integer("position").notNull().default(0),
+    uploadedBy: uuid("uploaded_by")
+      .notNull()
+      .references(() => users.id),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("message_files_message_idx").on(t.messageId), index("message_files_conversation_idx").on(t.conversationId)],
 );

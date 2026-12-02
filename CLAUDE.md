@@ -36,7 +36,7 @@ This Next.js version (16.4) differs from older ones; read `node_modules/next/dis
 - `docs/QUESTIONS.md`: open questions for Kamiye and the Commission (written in Phase 0)
 - `docs/REVENUE-REGISTRY-CONTRACT.md`: the payment handover format shared with the Revenue Registry app (change it before the code)
 - `docs/GO-LIVE.md`: production checklist; `docs/ACCEPTANCE.md`: acceptance check → test; `docs/END-TO-END.md`: walk-through of the whole app
-- `docs/WORKFLOW-AND-ROLES.pdf`: staff guide to the workflow and roles, end to end (1 Dec 2026); regenerate from `docs/WORKFLOW-AND-ROLES.html` with headless Chrome `--print-to-pdf` when the workflow or settings change
+- `docs/WORKFLOW-AND-ROLES.pdf`: staff guide to the workflow and roles, end to end, with staff messaging (2 Dec 2026); regenerate from `docs/WORKFLOW-AND-ROLES.html` with headless Chrome `--print-to-pdf` when the workflow or settings change
 
 ## Status
 
@@ -61,5 +61,5 @@ Update this list as each phase finishes.
 - Signatory e-signatures: built 27 Nov 2026 (Admin › Signatories, upload on each row, private Vercel Blob, migration 0019); CERT-01 now carries the Chairman / CEO's and the Secretary's e-signatures once confirmed (the seal is still by hand); a signatory's own signature takes precedence over the linked staff account's (payment receipts)
 - Payment receipts: built 20 Nov 2026 (Print receipt on each confirmed payment; CERT-01 style, numbered by the PAY number; signed by the Head of Finance from Admin › Signatories with the e-signature of the linked staff account; migration 0018)
 - Post-approval checks: 1 Dec 2026, after an approval (Registered or Changes Applied) the assigned evaluator or supervisor can still answer the manual checks 9.3–9.7 on the Evaluation tab (every other check stays closed); workflow guide step 30
-- Phase 12, staff messaging (plan in docs/PLAN.md §11l, agreed 1 Dec 2026): 12a direct and group messages built 1 Dec 2026 (migration 0020, Messages and Admin › Messages); 12b discussions on Register entries and own-use notifications, @mentions and reference links built 1 Dec 2026 (migration 0021); 12c attachments to come
+- Phase 12, staff messaging (plan in docs/PLAN.md §11l, agreed 1 Dec 2026): 12a direct and group messages built 1 Dec 2026 (migration 0020, Messages and Admin › Messages); 12b discussions on Register entries and own-use notifications, @mentions and reference links built 1 Dec 2026 (migration 0021); 12c attachments (PDF, JPEG, PNG to private Blob) built 2 Dec 2026 (migration 0022)
 - Q23 step 1, filed forms and attachments: built 14 Nov 2026 (Documents tab upload, private Vercel Blob, migration 0015); needs a Blob store connected in Vercel (docs/GO-LIVE.md §2)

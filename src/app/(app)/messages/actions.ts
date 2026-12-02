@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentActor } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { toResult, type ActionResult } from "@/server/errors";
-import type { MessageItem, SubjectType } from "@/lib/messages";
+import type { AttachmentRef, MessageItem, SubjectType } from "@/lib/messages";
 import {
   addGroupMembers,
   createGroup,
@@ -18,6 +18,7 @@ import {
   followDiscussion,
   leaveGroup,
   markConversationRead,
+  openDiscussion,
   removeGroupMember,
   postInDiscussion,
   renameGroup,
@@ -28,6 +29,9 @@ import {
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 100) : []);
+/** Only the two fields the service reads; it checks every file again in the store. */
+const refs = (v: unknown): AttachmentRef[] =>
+  Array.isArray(v) ? v.slice(0, 20).map((r) => ({ pathname: str((r as AttachmentRef)?.pathname), fileName: str((r as AttachmentRef)?.fileName) })) : [];
 const num = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : 0);
 const subjectType = (v: unknown): SubjectType => (v === "own_use" ? "own_use" : "submission");
 
@@ -41,9 +45,9 @@ export async function createGroupAction(title: string, memberIds: string[]): Pro
   return toResult(() => createGroup(db, actor, { title: str(title), memberIds: ids(memberIds) }));
 }
 
-export async function sendMessageAction(conversationId: string, body: string, replyToId: number | null): Promise<ActionResult<MessageItem>> {
+export async function sendMessageAction(conversationId: string, body: string, replyToId: number | null, attachments: AttachmentRef[] = []): Promise<ActionResult<MessageItem>> {
   const actor = await getCurrentActor();
-  return toResult(() => sendMessage(db, actor, str(conversationId), { body: str(body), replyToId: num(replyToId) || null }));
+  return toResult(() => sendMessage(db, actor, str(conversationId), { body: str(body), replyToId: num(replyToId) || null, attachments: refs(attachments) }));
 }
 
 export async function editMessageAction(id: number, body: string): Promise<ActionResult<MessageItem>> {
@@ -97,12 +101,18 @@ export async function leaveGroupAction(conversationId: string): Promise<ActionRe
 }
 
 /** Post in a record's discussion (12b), starting it with the first message. */
-export async function postInDiscussionAction(type: SubjectType, id: string, body: string, replyToId: number | null): Promise<ActionResult<MessageItem>> {
+export async function postInDiscussionAction(type: SubjectType, id: string, body: string, replyToId: number | null, attachments: AttachmentRef[] = []): Promise<ActionResult<MessageItem>> {
   const actor = await getCurrentActor();
-  return toResult(async () => (await postInDiscussion(db, actor, subjectType(type), str(id), { body: str(body), replyToId: num(replyToId) || null })).message);
+  return toResult(async () => (await postInDiscussion(db, actor, subjectType(type), str(id), { body: str(body), replyToId: num(replyToId) || null, attachments: refs(attachments) })).message);
 }
 
 export async function followDiscussionAction(type: SubjectType, id: string, on: boolean): Promise<ActionResult<void>> {
   const actor = await getCurrentActor();
   return toResult(() => followDiscussion(db, actor, subjectType(type), str(id), on === true));
+}
+
+/** Where a record's discussion keeps its files, before its first message (12c). */
+export async function openDiscussionAction(type: SubjectType, id: string): Promise<ActionResult<string>> {
+  const actor = await getCurrentActor();
+  return toResult(() => openDiscussion(db, actor, subjectType(type), str(id)));
 }

@@ -7,6 +7,8 @@ import { lagosDateTime } from "@/domain/dates";
 import { cn } from "@/lib/cn";
 import { dayLabel, lagosDayKey } from "@/lib/messages-format";
 import { MessageText } from "@/components/message-text";
+import { formatBytes } from "@/domain/files";
+import { messageFileHref } from "@/lib/messages";
 import { requirePermission } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { ServiceError } from "@/server/errors";
@@ -110,10 +112,21 @@ export default async function AdminConversationPage({ params, searchParams }: Pa
                           </p>
                         ) : null}
                         {m.deleted ? (
-                          <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm text-muted line-through decoration-danger/40">{m.deletedBody}</p>
+                          m.deletedBody && <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm text-muted line-through decoration-danger/40">{m.deletedBody}</p>
                         ) : (
-                          <MessageText body={m.body ?? ""} links={m.links} mentions={m.mentions} className="mt-1 text-sm" />
+                          m.body && <MessageText body={m.body} links={m.links} mentions={m.mentions} className="mt-1 text-sm" />
                         )}
+                        {m.files.length ? (
+                          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                            {m.files.map((f) => (
+                              <li key={f.id}>
+                                <a href={messageFileHref(f.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs text-info hover:bg-surface-hover">
+                                  {f.name} <span className="text-faint">· {formatBytes(f.size)}</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                         {m.deleted && m.deletedReason ? <p className="mt-1 text-xs text-danger">Reason: {m.deletedReason}</p> : null}
                         {m.earlierVersions?.length ? (
                           <details className="mt-1 text-xs text-muted">

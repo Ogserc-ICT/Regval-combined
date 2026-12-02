@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, Bell, BellOff, CornerUpLeft, Eye, EyeOff, Pencil, SendHorizontal, Settings2, Trash2, X } from "lucide-react";
+import { upload, uploadPresigned } from "@vercel/blob/client";
+import { ArrowLeft, Bell, BellOff, CornerUpLeft, Eye, EyeOff, FileText, Paperclip, Pencil, SendHorizontal, Settings2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { cn } from "@/lib/cn";
 import { MessageText } from "@/components/message-text";
-import { EDIT_WINDOW_MS, LIST_STALE_EVENT, MESSAGE_MAX, type ConversationView, type MentionItem, type MessageChanges, type MessageItem, type MessagesPage, type StaffOption } from "@/lib/messages";
+import { formatBytes, MESSAGE_ACCEPT, MESSAGE_FILE_MAX_BYTES, MESSAGE_FILES_MAX, messageFileProblems, messageFileType, messageUploadPathname } from "@/domain/files";
+import { EDIT_WINDOW_MS, LIST_STALE_EVENT, MESSAGE_MAX, messageFileHref, type AttachmentRef, type ConversationView, type MentionItem, type MessageFileItem, type MessageChanges, type MessageItem, type MessagesPage, type StaffOption } from "@/lib/messages";
 import { matchPeople, mentionAtCaret } from "@/lib/message-text";
 import type { ActionResult } from "@/server/errors";
 import { clock, dayLabel, fullStamp, lagosDayKey } from "@/lib/messages-format";
@@ -35,7 +37,10 @@ function merge(list: MessageItem[], incoming: MessageItem[]): MessageItem[] {
  * One conversation: polled every 2 s while visible, read as it is seen, written to from the composer.
  * A record's discussion (12b) uses it too, inside the record's page, with Follow in place of the group settings.
  */
-export function ConversationPane({ meId, initial, staff }: { meId: string; initial: MessagesPage; staff: StaffOption[] }) {
+/** How the private Blob store is connected (null: not set up, so no attachments). */
+export type Storage = "token" | "oidc" | null;
+
+export function ConversationPane({ meId, initial, staff, storage = null }: { meId: string; initial: MessagesPage; staff: StaffOption[]; storage?: Storage }) {
   const id = initial.conversation.id;
   const [conv, setConv] = useState<ConversationView>(initial.conversation);
   const [items, setItems] = useState<MessageItem[]>(initial.messages);
@@ -314,7 +319,9 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
         <p className="border-t border-border bg-bg-subtle px-4 py-3 text-center text-xs text-muted">{conv.readOnlyReason}</p>
       ) : (
         <Composer
-          onSend={(text, replyToId) => sendMessageAction(id, text, replyToId)}
+          onSend={(text, replyToId, files) => sendMessageAction(id, text, replyToId, files)}
+          storage={storage}
+          folder={async () => id}
           mentionable={mentionable}
           hint={discussion ? "Write to everyone on this record. Type @ to mention someone." : undefined}
           replyTo={replyTo}
@@ -400,7 +407,10 @@ function Bubble({
           {m.deleted ? (
             <p className="italic">Message deleted{m.deletedByName && m.deletedByName !== m.senderName ? ` by ${m.deletedByName}` : ""}</p>
           ) : (
-            <MessageText body={m.body ?? ""} links={m.links} mentions={m.mentions} meId={meId} onAccent={mine} />
+            <>
+              {m.files.length ? <FileList files={m.files} mine={mine} /> : null}
+              {m.body ? <MessageText body={m.body} links={m.links} mentions={m.mentions} meId={meId} onAccent={mine} className={m.files.length ? "mt-1.5" : undefined} /> : null}
+            </>
           )}
           <p className={cn("mt-0.5 text-right text-[10px] tabular", mine && !m.deleted ? "text-accent-text/70" : "text-faint")} title={fullStamp(m.createdAt)}>
             {m.editedAt && !m.deleted ? <span title={`Edited ${fullStamp(m.editedAt)}`}>edited · </span> : null}
@@ -449,6 +459,8 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: st
 /** The message box: Enter sends, Shift+Enter is a new line, "@" offers people to mention. */
 export function Composer({
   onSend,
+  storage = null,
+  folder,
   mentionable,
   hint,
   replyTo,
@@ -456,7 +468,11 @@ export function Composer({
   onSent,
   onError,
 }: {
-  onSend: (text: string, replyToId: number | null) => Promise<ActionResult<MessageItem>>;
+  onSend: (text: string, replyToId: number | null, files: AttachmentRef[]) => Promise<ActionResult<MessageItem>>;
+  /** Attachments are offered only when the Blob store is connected. */
+  storage?: Storage;
+  /** The conversation the files are uploaded for (a discussion may be started for it). */
+  folder?: () => Promise<string>;
   mentionable: MentionItem[];
   hint?: string;
   replyTo: MessageItem | null;
@@ -470,12 +486,47 @@ export function Composer({
   const [picked, setPicked] = useState<{ query: string; i: number }>({ query: "", i: 0 });
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
   const [pending, start] = useTransition();
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
   useAutoGrow(ref, body);
+  const canAttach = !!storage && !!folder;
 
   useEffect(() => {
     if (replyTo) ref.current?.focus();
   }, [replyTo]);
+
+  function addFiles(list: FileList | File[] | null) {
+    if (!canAttach || !list) return;
+    const next = [...files, ...Array.from(list)];
+    const problems = messageFileProblems(next.map((f) => ({ name: f.name, type: messageFileType(f.name, f.type), size: f.size })));
+    if (problems.length) onError(problems.join(" "));
+    setFiles(next.filter((f) => messageFileType(f.name, f.type) && f.size > 0 && f.size <= MESSAGE_FILE_MAX_BYTES).slice(0, MESSAGE_FILES_MAX));
+  }
+
+  /** Puts each chosen file in the Blob store, one at a time, showing progress. */
+  async function uploadAll(): Promise<AttachmentRef[]> {
+    if (!files.length || !storage || !folder) return [];
+    const cid = await folder();
+    const send = storage === "oidc" ? uploadPresigned : upload;
+    const out: AttachmentRef[] = [];
+    for (const [i, f] of files.entries()) {
+      const label = files.length > 1 ? `Uploading ${i + 1} of ${files.length}` : "Uploading";
+      setUploading(`${label}…`);
+      const blob = await send(messageUploadPathname(cid, f.name, crypto.randomUUID().slice(0, 8)), f, {
+        access: "private",
+        handleUploadUrl: "/api/message-files/upload",
+        clientPayload: JSON.stringify({ conversationId: cid }),
+        contentType: messageFileType(f.name, f.type)!,
+        multipart: f.size > 8 * 1024 * 1024,
+        onUploadProgress: ({ percentage }) => setUploading(`${label}… ${Math.round(percentage)}%`),
+      });
+      out.push({ pathname: blob.pathname, fileName: f.name });
+    }
+    return out;
+  }
 
   // The @mention being typed, and who matches it.
   const at = mentionable.length ? mentionAtCaret(body, caret) : null;
@@ -504,13 +555,23 @@ export function Composer({
 
   function send() {
     const text = body;
-    if (!text.trim() || pending) return;
+    if ((!text.trim() && !files.length) || pending) return;
     start(async () => {
-      const res = await onSend(text, replyTo?.id ?? null);
+      let refs: AttachmentRef[] = [];
+      try {
+        refs = await uploadAll();
+      } catch (err) {
+        onError(err instanceof Error && err.message ? err.message.replace(/^Vercel Blob: /, "") : "The upload failed. Check the connection and try again.");
+        return;
+      } finally {
+        setUploading(null);
+      }
+      const res = await onSend(text, replyTo?.id ?? null, refs);
       if (!res.ok) {
         onError(failure(res));
         return;
       }
+      setFiles([]);
       setBody("");
       setCaret(0);
       setDismissedAt(null);
@@ -528,13 +589,40 @@ export function Composer({
         e.preventDefault();
         send();
       }}
-      className="border-t border-border px-3 py-2.5 sm:px-4"
+      onDragOver={(e) => {
+        if (!canAttach || !e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        if (!canAttach) return;
+        e.preventDefault();
+        setDragging(false);
+        addFiles(e.dataTransfer.files);
+      }}
+      className={cn("border-t border-border px-3 py-2.5 sm:px-4", dragging && "bg-accent-soft/40 outline-2 -outline-offset-4 outline-dashed outline-accent/60")}
     >
+      {files.length ? (
+        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Files to send">
+          {files.map((f, i) => (
+            <li key={`${f.name}-${i}`} className="flex max-w-60 items-center gap-1.5 rounded-lg border border-border bg-bg-subtle py-1 pl-2 pr-1 text-xs">
+              <FileText className="h-3.5 w-3.5 shrink-0 text-faint" />
+              <span className="truncate">{f.name}</span>
+              <span className="shrink-0 text-faint">{formatBytes(f.size)}</span>
+              <button type="button" disabled={pending} onClick={() => setFiles((l) => l.filter((_, k) => k !== i))} aria-label={`Remove ${f.name}`} className="rounded p-0.5 text-faint hover:bg-surface-hover hover:text-text">
+                <X className="h-3 w-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {uploading ? <p className="mb-1.5 text-[11px] text-muted" role="status">{uploading}</p> : null}
       {replyTo ? (
         <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-accent bg-bg-subtle px-2.5 py-1.5 text-xs">
           <div className="min-w-0 flex-1">
             <p className="font-semibold">Replying to {replyTo.senderName}</p>
-            <p className="truncate text-muted">{replyTo.body}</p>
+            <p className="truncate text-muted">{replyTo.body || (replyTo.files.length ? "A file" : "")}</p>
           </div>
           <button type="button" onClick={onCancelReply} aria-label="Cancel reply" className="text-faint hover:text-text">
             <X className="h-3.5 w-3.5" />
@@ -562,6 +650,31 @@ export function Composer({
             ))}
           </ul>
         ) : null}
+        {canAttach ? (
+          <>
+            <input
+              ref={picker}
+              type="file"
+              multiple
+              accept={MESSAGE_ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => picker.current?.click()}
+              disabled={pending || files.length >= MESSAGE_FILES_MAX}
+              title={`Attach PDF, JPEG or PNG files, up to ${MESSAGE_FILES_MAX} per message, ${formatBytes(MESSAGE_FILE_MAX_BYTES)} each. You can also drop or paste them here.`}
+              aria-label="Attach files"
+              className="inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-hover hover:text-text disabled:opacity-40"
+            >
+              <Paperclip className="h-4 w-4" />
+            </button>
+          </>
+        ) : null}
         <textarea
           ref={ref}
           name="body"
@@ -574,6 +687,12 @@ export function Composer({
             if (dismissedAt !== null && !e.target.value.includes("@")) setDismissedAt(null);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+          onPaste={(e) => {
+            if (canAttach && e.clipboardData.files.length) {
+              e.preventDefault();
+              addFiles(e.clipboardData.files);
+            }
+          }}
           onKeyDown={(e) => {
             if (picking) {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -605,7 +724,7 @@ export function Composer({
         />
         <button
           type="submit"
-          disabled={!body.trim() || pending}
+          disabled={(!body.trim() && !files.length) || pending}
           aria-label="Send"
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-text hover:bg-accent-strong disabled:opacity-40"
         >
@@ -666,6 +785,41 @@ function EditBox({ message, onDone }: { message: MessageItem; onDone: (m: Messag
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Files on a message: images as thumbnails, PDFs as a card. Each opens in a new tab. */
+export function FileList({ files, mine }: { files: MessageFileItem[]; mine?: boolean }) {
+  const images = files.filter((f) => f.contentType.startsWith("image/"));
+  const others = files.filter((f) => !f.contentType.startsWith("image/"));
+  return (
+    <div className="flex flex-col gap-1.5">
+      {images.length ? (
+        <div className={cn("grid w-64 max-w-full gap-1", images.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+          {images.map((f) => (
+            <a key={f.id} href={messageFileHref(f.id)} target="_blank" rel="noopener" title={`${f.name} (${formatBytes(f.size)})`} className="block overflow-hidden rounded-lg bg-black/10">
+              {/* eslint-disable-next-line @next/next/no-img-element -- streamed from the private store, not optimisable */}
+              <img src={messageFileHref(f.id)} alt={f.name} loading="lazy" className="max-h-60 w-full object-cover" />
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {others.map((f) => (
+        <a
+          key={f.id}
+          href={messageFileHref(f.id)}
+          target="_blank"
+          rel="noopener"
+          className={cn("flex min-w-48 items-center gap-2 rounded-lg px-2 py-1.5", mine ? "bg-black/15 hover:bg-black/25" : "bg-bg-subtle ring-1 ring-inset ring-border hover:bg-surface-hover")}
+        >
+          <FileText className="h-5 w-5 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs font-medium">{f.name}</span>
+            <span className={cn("block text-[10px]", mine ? "opacity-70" : "text-faint")}>PDF · {formatBytes(f.size)}</span>
+          </span>
+        </a>
+      ))}
     </div>
   );
 }

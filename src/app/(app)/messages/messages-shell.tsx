@@ -8,7 +8,7 @@ import { LIST_STALE_EVENT, type ConversationSummary, type MessagesPage, type Sta
 import { listStamp } from "@/lib/messages-format";
 import { Avatar } from "./avatar";
 import { PULSE_EVENT, type Pulse } from "@/lib/pulse";
-import { ConversationPane } from "./conversation-pane";
+import { ConversationPane, type Storage } from "./conversation-pane";
 import { NewConversationDialog } from "./new-conversation";
 
 
@@ -21,7 +21,9 @@ export function MessagesShell({
   initialList,
   staff,
   open,
+  storage = null,
 }: {
+  storage?: Storage;
   meId: string;
   initialList: ConversationSummary[];
   staff: StaffOption[];
@@ -146,7 +148,7 @@ export function MessagesShell({
       {/* The conversation */}
       <section className={cn("flex min-w-0 flex-1 flex-col", !openId && "max-md:hidden")}>
         {open ? (
-          <ConversationPane key={open.conversation.id} meId={meId} initial={open} staff={staff} />
+          <ConversationPane key={open.conversation.id} meId={meId} initial={open} staff={staff} storage={storage} />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">

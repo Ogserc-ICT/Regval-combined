@@ -32,6 +32,7 @@ import {
   holidays,
   listItems,
   messageEdits,
+  messageFiles,
   messages,
   notifications,
   ownUseNotifications,
@@ -53,7 +54,7 @@ export const CLEAR_GROUPS = {
   ownUse: { label: "Own-use notifications", detail: "Every notification with its generator units, payments and documents checklist", recommended: true, setup: false },
   handover: { label: "Payment handover batches", detail: "Every batch prepared for the Revenue Registry. Cleared only together with Register entries and Own-use notifications, so no payment is handed over twice", recommended: true, setup: false },
   notifications: { label: "Notifications", detail: "Everyone's bell notifications", recommended: true, setup: false },
-  messages: { label: "Messages", detail: "Every staff conversation, message and earlier version of an edited message. Not ticked by default: messages are kept until an admin clears them", recommended: false, setup: false },
+  messages: { label: "Messages", detail: "Every staff conversation and discussion, message, earlier version of an edited message and file sent. Not ticked by default: messages are kept until an admin clears them", recommended: false, setup: false },
   drafts: { label: "Saved form drafts", detail: "Typing kept across an idle sign-out", recommended: true, setup: false },
   dailyReview: { label: "Daily review history", detail: "The record of past daily review runs (it can run again today)", recommended: false, setup: false },
   settings: { label: "Settings", detail: "Every setting back to its default, including the Effective Date placeholder", recommended: false, setup: true },
@@ -118,7 +119,8 @@ async function restartEmptySeries(tx: Tx): Promise<string[]> {
 }
 
 /** `files` collects the Blob pathnames to delete once the transaction commits. */
-async function clearSubmissions(tx: Tx, files: string[], ids?: string[]): Promise<number> {
+/** `messageFiles` collects the files sent in their discussions (default: with the others). */
+async function clearSubmissions(tx: Tx, files: string[], ids?: string[], messageFilePaths: string[] = files): Promise<number> {
   const only = <T>(col: T) => (ids ? inArray(col as never, ids) : undefined);
   const kept = await tx.delete(submissionFiles).where(only(submissionFiles.submissionId)).returning({ path: submissionFiles.blobPath, removedAt: submissionFiles.removedAt });
   files.push(...kept.filter((f) => !f.removedAt).map((f) => f.path));
@@ -130,28 +132,30 @@ async function clearSubmissions(tx: Tx, files: string[], ids?: string[]): Promis
   await tx.delete(documentChecklist).where(and(eq(documentChecklist.ownerType, "submission"), only(documentChecklist.ownerId)));
   await tx.delete(payments).where(and(eq(payments.ownerType, "submission"), only(payments.ownerId)));
   const gone = await tx.delete(submissions).where(only(submissions.id)).returning({ id: submissions.id });
-  await clearDiscussions(tx, "submission", ids);
+  await clearDiscussions(tx, "submission", messageFilePaths, ids);
   return gone.length;
 }
 
-async function clearOwnUse(tx: Tx, ids?: string[]): Promise<number> {
+async function clearOwnUse(tx: Tx, files: string[], ids?: string[]): Promise<number> {
   const only = <T>(col: T) => (ids ? inArray(col as never, ids) : undefined);
   await tx.delete(ownUseUnits).where(only(ownUseUnits.notificationId));
   await tx.delete(documentChecklist).where(and(eq(documentChecklist.ownerType, "own_use"), only(documentChecklist.ownerId)));
   await tx.delete(payments).where(and(eq(payments.ownerType, "own_use"), only(payments.ownerId)));
   const gone = await tx.delete(ownUseNotifications).where(only(ownUseNotifications.id)).returning({ id: ownUseNotifications.id });
-  await clearDiscussions(tx, "own_use", ids);
+  await clearDiscussions(tx, "own_use", files, ids);
   return gone.length;
 }
 
 /** A record's discussion goes with it (docs/PLAN.md §11l): its messages, earlier versions and followers. */
-async function clearDiscussions(tx: Tx, type: "submission" | "own_use", ids?: string[]) {
+async function clearDiscussions(tx: Tx, type: "submission" | "own_use", files: string[], ids?: string[]) {
   const convs = await tx
     .select({ id: conversations.id })
     .from(conversations)
     .where(and(eq(conversations.subjectType, type), ids ? inArray(conversations.subjectId, ids) : undefined));
   if (!convs.length) return;
   const cids = convs.map((c) => c.id);
+  const sent = await tx.delete(messageFiles).where(inArray(messageFiles.conversationId, cids)).returning({ path: messageFiles.blobPath });
+  files.push(...sent.map((f) => f.path));
   await tx.delete(messageEdits).where(inArray(messageEdits.messageId, tx.select({ id: messages.id }).from(messages).where(inArray(messages.conversationId, cids))));
   await tx.delete(messages).where(inArray(messages.conversationId, cids));
   await tx.delete(conversationMembers).where(inArray(conversationMembers.conversationId, cids));
@@ -241,9 +245,9 @@ export async function clearData(db: Db, actor: Actor | null, groups: string[], p
       cleared.handover = (await tx.delete(handoverBatches).returning({ id: handoverBatches.id })).length;
     }
     if (chosen.includes("register")) cleared.register = await clearSubmissions(tx, files);
-    if (chosen.includes("ownUse")) cleared.ownUse = await clearOwnUse(tx);
+    if (chosen.includes("ownUse")) cleared.ownUse = await clearOwnUse(tx, files);
     if (chosen.includes("notifications")) cleared.notifications = (await tx.delete(notifications).returning({ id: notifications.id })).length;
-    if (chosen.includes("messages")) cleared.messages = await clearMessages(tx);
+    if (chosen.includes("messages")) cleared.messages = await clearMessages(tx, files);
     if (chosen.includes("drafts")) cleared.drafts = (await tx.delete(formDrafts).returning({ id: formDrafts.id })).length;
     if (chosen.includes("dailyReview")) cleared.dailyReview = (await tx.delete(dailyReviewRuns).returning({ d: dailyReviewRuns.lagosDate })).length;
     for (const g of chosen) if (CLEAR_GROUPS[g].setup) cleared[g] = await restoreSetup(tx, g, files);
@@ -285,6 +289,7 @@ async function dropNotificationsFor(tx: Tx, hrefPrefix: string) {
 export async function deleteSubmission(db: Db, actor: Actor | null, id: string, confirmAck: string, store: FileStore = blobStore): Promise<string> {
   authorize(actor, "data:clear");
   const files: string[] = [];
+  const sentFiles: string[] = [];
   const ack = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(submissions).where(eq(submissions.id, id)).for("update");
     if (!row) throw notFound("Submission");
@@ -299,7 +304,7 @@ export async function deleteSubmission(db: Db, actor: Actor | null, id: string, 
     p.throwIfAny("blocked");
     await allowDeletes(tx);
     const pays = await tx.select({ no: payments.payNo }).from(payments).where(and(eq(payments.ownerType, "submission"), eq(payments.ownerId, id)));
-    await clearSubmissions(tx, files, [id]);
+    await clearSubmissions(tx, files, [id], sentFiles);
     await dropNotificationsFor(tx, `/register/${id}`);
     await writeAudit(tx, {
       actor: auditActor(actor),
@@ -312,14 +317,15 @@ export async function deleteSubmission(db: Db, actor: Actor | null, id: string, 
     });
     return row.ackNo;
   });
-  await store.remove(files);
+  await store.remove([...files, ...sentFiles]);
   return ack;
 }
 
 /** Delete one own-use notification with its units, payments and documents. */
-export async function deleteOwnUse(db: Db, actor: Actor | null, id: string, confirmAck: string): Promise<string> {
+export async function deleteOwnUse(db: Db, actor: Actor | null, id: string, confirmAck: string, store: FileStore = blobStore): Promise<string> {
   authorize(actor, "data:clear");
-  return db.transaction(async (tx) => {
+  const files: string[] = [];
+  const ack = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(ownUseNotifications).where(eq(ownUseNotifications.id, id)).for("update");
     if (!row) throw notFound("Own-use notification");
     const p = new Problems();
@@ -328,7 +334,7 @@ export async function deleteOwnUse(db: Db, actor: Actor | null, id: string, conf
     p.throwIfAny("blocked");
     await allowDeletes(tx);
     const pays = await tx.select({ no: payments.payNo }).from(payments).where(and(eq(payments.ownerType, "own_use"), eq(payments.ownerId, id)));
-    await clearOwnUse(tx, [id]);
+    await clearOwnUse(tx, files, [id]);
     await dropNotificationsFor(tx, `/own-use/${id}`);
     await writeAudit(tx, {
       actor: auditActor(actor),
@@ -341,6 +347,8 @@ export async function deleteOwnUse(db: Db, actor: Actor | null, id: string, conf
     });
     return row.ackNo;
   });
+  await store.remove(files);
+  return ack;
 }
 
 /**
@@ -371,7 +379,10 @@ export async function deletePayment(db: Db, actor: Actor | null, id: string): Pr
 }
 
 /** Every conversation with its people, messages and earlier versions (Phase 12). Counts messages, not system lines. */
-async function clearMessages(tx: Tx): Promise<number> {
+/** Every conversation, message, earlier version and sent file; `files` collects the stored files to delete. */
+async function clearMessages(tx: Tx, files: string[]): Promise<number> {
+  const sent = await tx.delete(messageFiles).returning({ path: messageFiles.blobPath });
+  files.push(...sent.map((f) => f.path));
   await tx.delete(messageEdits);
   const gone = await tx.delete(messages).returning({ kind: messages.kind });
   await tx.delete(conversationMembers);

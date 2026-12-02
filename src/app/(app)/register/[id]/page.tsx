@@ -132,7 +132,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
       {tab === "evaluation" ? <EvaluationTab l={l} actor={actor} /> : null}
       {tab === "history" ? <HistoryTab l={l} /> : null}
       {tab === "summary" && talk ? <DiscussionCard summary={talk} href={discussionHref("submission", id)} /> : null}
-      {tab === "discussion" && discussion ? <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} /> : null}
+      {tab === "discussion" && discussion ? <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} storage={blobMode()} /> : null}
       {tab === "summary" && can(actor, "data:clear") ? (
         <DeleteEntryCard action={deleteSubmissionAction} id={row.id} ack={row.ackNo} what="Register entry" withIt="its payments, documents checklist, uploaded files, evaluation, deficiency notices and discussion" />
       ) : null}
