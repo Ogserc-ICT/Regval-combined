@@ -56,6 +56,7 @@ A user can hold several roles, but on one submission the evaluating officer, the
 - [ ] **Approve and register:** blocked, with every reason listed, until the checks, documents, payment, signatories and separation of duties allow it. Data flags need a written reason first.
 - [ ] On approval the entry gets its **registration number** (`OGSERC/REG/{year}/{category}-{activity}/{serial}`) and the certificate date. Registration officers and the evaluator are notified.
 - [ ] **Registration officer:** print the **CERT-01 certificate** from the Documents card (serial number, both signatories, QR code), have it signed and sealed, send it, and record the date it was sent (Letters sent).
+- [ ] **Evaluator or supervisor:** Evaluation tab › Checks: after approval only the post-approval actions stay open. Set each to Y (or N/A) as it is done and press "Save post-approval actions": 9.3 CERT-01 signed and sealed, 9.4 certificate issued, 9.5 registrant reminded, 9.6 Public Register updated, 9.7 file closed and indexed. 9.1 and 9.2 are automatic; when 9.1–9.7 are all Y or N/A the file is closed.
 - [ ] Refusing instead: record the **show-cause letter sent** date, wait 14 days, then refuse with one of the three grounds.
 - [ ] If nobody decides within 30 days of completion, the daily review makes the registration **provisional** (para 13(4)).
 
