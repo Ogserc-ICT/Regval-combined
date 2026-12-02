@@ -2,10 +2,10 @@
   <style>
 #root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
 .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
-.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app{position:absolute;left:0;top:0;width:1280px;height:860px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
 .app *{box-sizing:border-box;}
 .ab{position:absolute;}
-.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb{position:absolute;left:0;top:0;width:256px;height:860px;background:#0f1520;border-right:1px solid #253046;}
 .sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
 .tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
 .tile img{height:16px;width:62px;display:block;}
@@ -50,6 +50,7 @@
 .n-accent b{color:#34c38f;}
 .n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
 .n-warn b{color:#f5b84a;}
+.n-danger{background:rgba(242,102,122,.14);border:1px solid rgba(242,102,122,.35);color:#f2667a;}
 .tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
 .tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
 .tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
@@ -110,14 +111,14 @@
       <div style="font-size:13px;color:#9aa6bd;margin-top:6px">Certificate date 18-Dec-2026 · Serial 0001</div>
     </div>
   </div><div class="cur" id="decide-cur"><div id="decide-cur-i"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.6 L13.6 20.3 L10.6 13.6 L16.8 13.6 Z" fill="#ffffff" stroke="#0b0f17" stroke-width="1.4" stroke-linejoin="round"/></svg></div></div></div></div>
-<div id="decide-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" id="decide-rci" style="background:#34c38f"><div class="rc-stage" id="decide-rcs">Stage 4 · Decide</div><div class="rc-role"><span class="w">Approving</span> <span class="w">officer</span></div><div class="rc-task" id="decide-rct">Approves and registers</div></div></div><div id="decide-cap1" class="clip cap-host" data-start="3" data-duration="2.6" data-track-index="2"><div class="cap" id="decide-cap1i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">The</span> <span class="w">approver's</span> <span class="w">queue:</span> <span class="w">Ready</span> <span class="w">for</span> <span class="w">decision</span></div></div></div><div id="decide-cap2" class="clip cap-host" data-start="5.6" data-duration="3.3" data-track-index="2"><div class="cap" id="decide-cap2i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">Approval</span> <span class="w">waits</span> <span class="w">until</span> <span class="w">every</span> <span class="w">gate</span> <span class="w">allows</span> <span class="w">it</span></div></div></div><div id="decide-cap3" class="clip cap-host" data-start="9.6" data-duration="3.8" data-track-index="2"><div class="cap" id="decide-cap3i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">Registered.</span> <span class="w">The</span> <span class="w">number</span> <span class="w">is</span> <span class="w">never</span> <span class="w">reused.</span></div></div></div><div id="decide-nf" class="clip nf-host" data-start="13.4" data-duration="0.60" data-track-index="4"><div class="nf" id="decide-nfi" style="background:#5aa9ff"></div></div>
+<div id="decide-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" data-layout-allow-overlap data-layout-allow-occlusion id="decide-rci" style="background:#34c38f"><div class="rc-stage" id="decide-rcs">Stage 4 · Decide</div><div class="rc-role"><span class="w">Approving</span> <span class="w">officer</span></div><div class="rc-task" id="decide-rct">Approves and registers</div></div></div><div id="decide-cap1" class="clip cap-host" data-start="3" data-duration="2.6" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="decide-cap1i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">The</span> <span class="w">approver's</span> <span class="w">queue:</span> <span class="w">Ready</span> <span class="w">for</span> <span class="w">decision</span></div></div></div><div id="decide-cap2" class="clip cap-host" data-start="5.6" data-duration="3.3" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="decide-cap2i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">Approval</span> <span class="w">waits</span> <span class="w">until</span> <span class="w">every</span> <span class="w">gate</span> <span class="w">allows</span> <span class="w">it</span></div></div></div><div id="decide-cap3" class="clip cap-host" data-start="9.6" data-duration="3.8" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="decide-cap3i"><div class="cap-role" style="color:#34c38f">Approving officer</div><div class="cap-text"><span class="w">Registered.</span> <span class="w">The</span> <span class="w">number</span> <span class="w">is</span> <span class="w">never</span> <span class="w">reused.</span></div></div></div><div id="decide-nf" class="clip nf-host" data-start="13.4" data-duration="0.60" data-track-index="4"><div class="nf" id="decide-nfi" style="background:#5aa9ff"></div></div>
   </div>
   <script>
 
 const tl = gsap.timeline({ paused: true });
 const $ = (s) => "#decide-" + s;
 function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
-  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1290 * s, y)); if (s === 1) { x = 0; y = 0; }
   tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
 function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
 function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
@@ -134,7 +135,7 @@ function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25
   tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
   tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
   tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
-  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.33, ease: "expo.out" }, 2.6); }
 function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
 
 rc();

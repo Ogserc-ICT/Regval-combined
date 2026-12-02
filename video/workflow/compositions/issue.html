@@ -2,10 +2,10 @@
   <style>
 #root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
 .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
-.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app{position:absolute;left:0;top:0;width:1280px;height:860px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
 .app *{box-sizing:border-box;}
 .ab{position:absolute;}
-.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb{position:absolute;left:0;top:0;width:256px;height:860px;background:#0f1520;border-right:1px solid #253046;}
 .sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
 .tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
 .tile img{height:16px;width:62px;display:block;}
@@ -50,6 +50,7 @@
 .n-accent b{color:#34c38f;}
 .n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
 .n-warn b{color:#f5b84a;}
+.n-danger{background:rgba(242,102,122,.14);border:1px solid rgba(242,102,122,.35);color:#f2667a;}
 .tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
 .tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
 .tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
@@ -98,25 +99,25 @@
       <div class="btn sec" id="issue-b3" style="left:634px;top:250px;width:180px;height:34px;"><svg  width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>CERT-01 certificate</div>
     </div>
     <div class="ab" id="issue-pev" style="left:0px;top:0px;width:1280px;height:720px;opacity:0">
-      <div class="card"  style="left:280px;top:196px;width:976px;height:96px;"><div class="card-t">Letters sent</div></div>
-      <div class="lbl" style="left:300px;top:225px;">Certificate sent on</div>
-  <div class="inp" style="left:300px;top:244px;width:200px;"><span class="val" id="issue-sd" style="opacity:0">21-Dec-2026</span></div>
-      <div class="btn pri" id="issue-ss" style="left:516px;top:244px;width:140px;height:34px;">Save sent date</div>
-      <div class="ab" id="issue-sok" style="left:672px;top:252px;font-size:13px;color:#34c38f;opacity:0">Saved · removed from Certificates to send</div>
-      <div class="card"  style="left:280px;top:300px;width:976px;height:290px;"><div class="card-t">Post-approval actions</div></div>
-      <div class="row" style="left:281px;top:330px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.1</span><span class="ab" style="left:64px">Certificate date entered and Registered</span><span class="badge t-neutral" style="left:740px;top:6px">Automatic</span></div>
-    <div class="seg" style="left:1110px;top:333px;"><span id="issue-y0" style="background:rgba(52,195,143,.22);color:#34c38f">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:362px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.2</span><span class="ab" style="left:64px">Registration number locked</span><span class="badge t-neutral" style="left:740px;top:6px">Automatic</span></div>
-    <div class="seg" style="left:1110px;top:365px;"><span id="issue-y1" style="background:rgba(52,195,143,.22);color:#34c38f">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:394px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.3</span><span class="ab" style="left:64px">CERT-01 prepared, signed and sealed</span></div>
-    <div class="seg" style="left:1110px;top:397px;"><span id="issue-y2" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:426px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.4</span><span class="ab" style="left:64px">Certificate issued</span></div>
-    <div class="seg" style="left:1110px;top:429px;"><span id="issue-y3" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:458px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.5</span><span class="ab" style="left:64px">Registrant reminded</span></div>
-    <div class="seg" style="left:1110px;top:461px;"><span id="issue-y4" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:490px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.6</span><span class="ab" style="left:64px">Public Register updated</span></div>
-    <div class="seg" style="left:1110px;top:493px;"><span id="issue-y5" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:522px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.7</span><span class="ab" style="left:64px">File closed and indexed</span></div>
-    <div class="seg" style="left:1110px;top:525px;"><span id="issue-y6" style="">Y</span><span>N</span><span>N/A</span></div>
-      <div class="btn pri" id="issue-sp" style="left:280px;top:604px;width:230px;height:34px;">Save post-approval actions</div>
-      <span class="badge t-accent" id="issue-fc" style="left:526px;top:612px;opacity:0;">File closed</span>
+      <div class="card"  style="left:280px;top:196px;width:976px;height:106px;"><div class="card-t">Letters sent</div></div>
+      <div class="lbl" style="left:300px;top:235px;">Certificate sent on</div>
+  <div class="inp" style="left:300px;top:254px;width:200px;"><span class="val" id="issue-sd" style="opacity:0">21-Dec-2026</span></div>
+      <div class="btn pri" id="issue-ss" style="left:516px;top:254px;width:140px;height:34px;">Save sent date</div>
+      <div class="ab" id="issue-sok" style="left:672px;top:262px;font-size:13px;color:#34c38f;opacity:0">Saved · removed from Certificates to send</div>
+      <div class="card"  style="left:280px;top:314px;width:976px;height:296px;"><div class="card-t">Post-approval actions</div></div>
+      <div class="row" style="left:281px;top:348px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.1</span><span class="ab" style="left:64px">Certificate date entered and Registered</span><span class="badge t-neutral" style="left:740px;top:6px">Automatic</span></div>
+    <div class="seg" style="left:1110px;top:351px;"><span id="issue-y0" style="background:rgba(52,195,143,.22);color:#34c38f">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:380px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.2</span><span class="ab" style="left:64px">Registration number locked</span><span class="badge t-neutral" style="left:740px;top:6px">Automatic</span></div>
+    <div class="seg" style="left:1110px;top:383px;"><span id="issue-y1" style="background:rgba(52,195,143,.22);color:#34c38f">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:412px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.3</span><span class="ab" style="left:64px">CERT-01 prepared, signed and sealed</span></div>
+    <div class="seg" style="left:1110px;top:415px;"><span id="issue-y2" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:444px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.4</span><span class="ab" style="left:64px">Certificate issued</span></div>
+    <div class="seg" style="left:1110px;top:447px;"><span id="issue-y3" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:476px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.5</span><span class="ab" style="left:64px">Registrant reminded</span></div>
+    <div class="seg" style="left:1110px;top:479px;"><span id="issue-y4" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:508px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.6</span><span class="ab" style="left:64px">Public Register updated</span></div>
+    <div class="seg" style="left:1110px;top:511px;"><span id="issue-y5" style="">Y</span><span>N</span><span>N/A</span></div><div class="row" style="left:281px;top:540px;width:974px;height:32px;"><span class="ab mono" style="left:20px;font-size:12px;color:#9aa6bd">9.7</span><span class="ab" style="left:64px">File closed and indexed</span></div>
+    <div class="seg" style="left:1110px;top:543px;"><span id="issue-y6" style="">Y</span><span>N</span><span>N/A</span></div>
+      <div class="btn pri" id="issue-sp" style="left:280px;top:624px;width:230px;height:34px;">Save post-approval actions</div>
+      <span class="badge t-accent" id="issue-fc" style="left:526px;top:632px;opacity:0;">File closed</span>
     </div>
   </div><div class="cur" id="issue-cur"><div id="issue-cur-i"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.6 L13.6 20.3 L10.6 13.6 L16.8 13.6 Z" fill="#ffffff" stroke="#0b0f17" stroke-width="1.4" stroke-linejoin="round"/></svg></div></div></div></div>
-<div class="paper" id="issue-cert" style="left:260px;top:70px;width:1400px;height:940px;opacity:0;z-index:30" data-layout-allow-overlap>
+<div class="paper" id="issue-cert" style="left:260px;top:70px;width:1400px;height:940px;opacity:0;z-index:30" data-layout-allow-overlap data-layout-allow-occlusion>
     <div class="ab" style="left:18px;top:18px;width:1364px;height:904px;border:3px solid #14915f;border-radius:4px"></div>
     <div class="ab" style="left:28px;top:28px;width:1344px;height:884px;border:1px solid #14915f;border-radius:2px"></div>
     <div class="ab" style="left:0px;top:380px;width:1400px;text-align:center;font-size:150px;font-weight:900;color:rgba(20,145,95,.06);letter-spacing:.1em">SPECIMEN</div>
@@ -139,10 +140,10 @@
     <div class="ab" style="left:620px;top:650px;width:160px;height:160px;border:3px dashed #14915f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#14915f;font-weight:700">Seal</div>
     <div class="ab" style="left:1236px;top:770px;"><svg width="126" height="126" viewBox="0 0 21 21" fill="#121826"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="20" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="17" y="8" width="1" height="1"/><rect x="19" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="0" y="13" width="1" height="1"/><rect x="1" y="13" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="0" y="14" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="9" y="14" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="2" y="17" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="10" y="17" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="7" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="9" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="12" y="19" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="16" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="1" y="20" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="5" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="7" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="11" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/></svg></div>
   </div>
-<div id="issue-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" id="issue-rci" style="background:#5aa9ff"><div class="rc-stage" id="issue-rcs">Stage 5 · Issue</div><div class="rc-role"><span class="w">Registration</span> <span class="w">officer</span></div><div class="rc-task" id="issue-rct">Prints CERT-01 and sends it</div></div></div>
-<div id="issue-cap1" class="clip cap-host" data-start="4.6" data-duration="3.9" data-track-index="2"><div class="cap" id="issue-cap1i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Both</span> <span class="w">e-signatures</span> <span class="w">print;</span> <span class="w">the</span> <span class="w">seal</span> <span class="w">goes</span> <span class="w">on</span> <span class="w">by</span> <span class="w">hand</span></div></div></div>
-<div id="issue-cap2" class="clip cap-host" data-start="9.3" data-duration="3" data-track-index="2"><div class="cap" id="issue-cap2i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Date</span> <span class="w">sent</span> <span class="w">recorded;</span> <span class="w">it</span> <span class="w">leaves</span> <span class="w">the</span> <span class="w">queue</span></div></div></div>
-<div id="issue-cap3" class="clip cap-host" data-start="12.6" data-duration="2.8" data-track-index="2"><div class="cap" id="issue-cap3i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Checks</span> <span class="w">9.3</span> <span class="w">to</span> <span class="w">9.7</span> <span class="w">done:</span> <span class="w">the</span> <span class="w">file</span> <span class="w">closes</span></div></div></div>
+<div id="issue-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" data-layout-allow-overlap data-layout-allow-occlusion id="issue-rci" style="background:#5aa9ff"><div class="rc-stage" id="issue-rcs">Stage 5 · Issue</div><div class="rc-role"><span class="w">Registration</span> <span class="w">officer</span></div><div class="rc-task" id="issue-rct">Prints CERT-01 and sends it</div></div></div>
+<div id="issue-cap1" class="clip cap-host" data-start="4.6" data-duration="3.9" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="issue-cap1i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Both</span> <span class="w">e-signatures</span> <span class="w">print;</span> <span class="w">the</span> <span class="w">seal</span> <span class="w">goes</span> <span class="w">on</span> <span class="w">by</span> <span class="w">hand</span></div></div></div>
+<div id="issue-cap2" class="clip cap-host" data-start="9.3" data-duration="3" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="issue-cap2i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Date</span> <span class="w">sent</span> <span class="w">recorded;</span> <span class="w">it</span> <span class="w">leaves</span> <span class="w">the</span> <span class="w">queue</span></div></div></div>
+<div id="issue-cap3" class="clip cap-host" data-start="12.6" data-duration="2.8" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="issue-cap3i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Checks</span> <span class="w">9.3</span> <span class="w">to</span> <span class="w">9.7</span> <span class="w">done:</span> <span class="w">the</span> <span class="w">file</span> <span class="w">closes</span></div></div></div>
 <div id="issue-nf" class="clip nf-host" data-start="15.4" data-duration="0.60" data-track-index="4"><div class="nf" id="issue-nfi" style="background:#f5f7fb"></div></div>
   </div>
   <script>
@@ -150,7 +151,7 @@
 const tl = gsap.timeline({ paused: true });
 const $ = (s) => "#issue-" + s;
 function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
-  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1290 * s, y)); if (s === 1) { x = 0; y = 0; }
   tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
 function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
 function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
@@ -167,7 +168,7 @@ function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25
   tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
   tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
   tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
-  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.33, ease: "expo.out" }, 2.6); }
 function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
 
 rc();
@@ -175,37 +176,37 @@ tl.set($("cur"), { x: 900, y: 600 }, 0);
 cam(560,260,1.4,2.8);
 mv(724,267,3);
 click(3.6);
-tl.fromTo($("cert"), { opacity: 0, scale: 0.18, x: 300, y: -60 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.7, ease: "power3.inOut" }, 3.7);
+tl.fromTo($("cert"), { opacity: 0, scale: 0.18, x: 300, y: -60 }, { opacity: 1, scale: 0.857, x: 0, y: -112, duration: 0.7, ease: "power3.inOut" }, 3.7);
 tl.to($("s1"), { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 4.6); tl.to($("s2"), { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 5.1);
 cap(1,4.6,3.9);
 tl.to($("cert"), { scale: 0.2, opacity: 0, y: 200, duration: 0.45, ease: "power3.in" }, 8.6);
 tl.set($("psum"), { opacity: 0 }, 8.9); tl.set($("pev"), { opacity: 1 }, 8.9);
 tl.set($("tsum"), { color: "#9aa6bd", borderBottomColor: "transparent" }, 8.9); tl.set($("tev"), { color: "#e6ebf4", borderBottomColor: "#34c38f" }, 8.9);
 cam(560,260,1.45,8.7,0.7);
-mv(400,261,9.3);
+mv(400,271,9.3);
 click(9.9);
 type("sd",10,11);
-mv(586,261,10.6);
+mv(586,271,10.6);
 click(11.2);
 show("sok",11.35);
 tl.set($("who"), { textContent: "Officer E" }, 12.3); tl.set($("whor"), { textContent: "Evaluating officer" }, 12.3);
-cam(700,470,1.25,12.2,0.8);
-mv(1130,410,12.5,0.3);
+cam(760,490,1.25,12.2,0.8);
+mv(1130,428,12.5,0.3);
 click(12.85);
 tl.fromTo($("y2"), { backgroundColor: "rgba(52,195,143,0)", color: "#9aa6bd" }, { backgroundColor: "rgba(52,195,143,0.22)", color: "#34c38f", duration: 0.1 }, 12.85);
-mv(1130,442,12.9,0.3);
+mv(1130,460,12.9,0.3);
 click(13.25);
 tl.fromTo($("y3"), { backgroundColor: "rgba(52,195,143,0)", color: "#9aa6bd" }, { backgroundColor: "rgba(52,195,143,0.22)", color: "#34c38f", duration: 0.1 }, 13.25);
-mv(1130,474,13.3,0.3);
+mv(1130,492,13.3,0.3);
 click(13.65);
 tl.fromTo($("y4"), { backgroundColor: "rgba(52,195,143,0)", color: "#9aa6bd" }, { backgroundColor: "rgba(52,195,143,0.22)", color: "#34c38f", duration: 0.1 }, 13.65);
-mv(1130,506,13.7,0.3);
+mv(1130,524,13.7,0.3);
 click(14.05);
 tl.fromTo($("y5"), { backgroundColor: "rgba(52,195,143,0)", color: "#9aa6bd" }, { backgroundColor: "rgba(52,195,143,0.22)", color: "#34c38f", duration: 0.1 }, 14.05);
-mv(1130,538,14.1,0.3);
+mv(1130,556,14.1,0.3);
 click(14.45);
 tl.fromTo($("y6"), { backgroundColor: "rgba(52,195,143,0)", color: "#9aa6bd" }, { backgroundColor: "rgba(52,195,143,0.22)", color: "#34c38f", duration: 0.1 }, 14.45);
-mv(395,621,14.5,0.45);
+mv(395,641,14.5,0.45);
 click(15);
 pop("fc",15.15);
 cap(2,9.3,3);

@@ -2,10 +2,10 @@
   <style>
 #root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
 .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
-.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app{position:absolute;left:0;top:0;width:1280px;height:860px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
 .app *{box-sizing:border-box;}
 .ab{position:absolute;}
-.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb{position:absolute;left:0;top:0;width:256px;height:860px;background:#0f1520;border-right:1px solid #253046;}
 .sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
 .tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
 .tile img{height:16px;width:62px;display:block;}
@@ -50,6 +50,7 @@
 .n-accent b{color:#34c38f;}
 .n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
 .n-warn b{color:#f5b84a;}
+.n-danger{background:rgba(242,102,122,.14);border:1px solid rgba(242,102,122,.35);color:#f2667a;}
 .tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
 .tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
 .tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
@@ -79,7 +80,7 @@
   <div id="root" data-composition-id="outro" data-width="1920" data-height="1080" data-duration="9">
 
   <div class="ab" style="left:0px;top:0px;width:1920px;height:1080px;background:#f5f7fb"></div>
-  <div class="ab" id="outro-l1" style="left:192px;top:340px;font-size:104px;font-weight:900;letter-spacing:-.02em;color:#121826;white-space:nowrap"><span class="w">Six</span> <span class="w">roles.</span> <span class="w">One</span> <span class="w">file.</span></div>
+  <div class="ab" data-hold id="outro-l1" style="left:192px;top:340px;font-size:104px;font-weight:900;letter-spacing:-.02em;color:#121826;white-space:nowrap"><span class="w">Six</span> <span class="w">roles.</span> <span class="w">One</span> <span class="w">file.</span></div>
   <div class="ab" id="outro-l2" style="left:192px;top:470px;font-size:104px;font-weight:900;letter-spacing:-.02em;color:#121826;white-space:nowrap"><span class="w">Every</span> <span class="w">step</span> <span class="w" style="color:#14915f">in order.</span></div>
   <div class="ab" id="outro-l3" style="left:196px;top:620px;font-size:36px;color:#4f5b73;white-space:nowrap">The app keeps the clocks and refuses steps taken out of turn</div>
   <div class="ab" id="outro-mark" style="left:510px;top:330px;width:900px;height:234px;opacity:0"><img src="assets/ogserc-wordmark.png" alt="OGSERC" style="width:900px;height:234px;display:block"></div>
@@ -91,7 +92,7 @@
 const tl = gsap.timeline({ paused: true });
 const $ = (s) => "#outro-" + s;
 function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
-  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1290 * s, y)); if (s === 1) { x = 0; y = 0; }
   tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
 function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
 function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
@@ -108,16 +109,16 @@ function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25
   tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
   tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
   tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
-  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.33, ease: "expo.out" }, 2.6); }
 function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
 
 tl.fromTo("#outro-l1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.1, ease: "power2.out" }, 0.15);
 tl.fromTo("#outro-l2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.1, ease: "power2.out" }, 0.9);
-blurIn("outro-l3",1.8);
+blurIn("l3",1.8);
 tl.to(["#outro-l1","#outro-l2","#outro-l3"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power3.in", stagger: 0.05 }, 4.6);
-tl.fromTo("#outro-mark", { opacity: 0, scale: 0.86, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out" }, 5.0);
-blurIn("outro-m2",5.6);
-blurIn("outro-m3",5.9);
+tl.fromTo("#outro-mark", { opacity: 0, scale: 0.86, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out" }, 4.72);
+blurIn("m2",5.3);
+blurIn("m3",5.6);
 window.__timelines["outro"] = tl;
   </script>
 </template>

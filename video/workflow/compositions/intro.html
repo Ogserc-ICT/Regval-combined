@@ -2,10 +2,10 @@
   <style>
 #root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
 .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
-.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app{position:absolute;left:0;top:0;width:1280px;height:860px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
 .app *{box-sizing:border-box;}
 .ab{position:absolute;}
-.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb{position:absolute;left:0;top:0;width:256px;height:860px;background:#0f1520;border-right:1px solid #253046;}
 .sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
 .tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
 .tile img{height:16px;width:62px;display:block;}
@@ -50,6 +50,7 @@
 .n-accent b{color:#34c38f;}
 .n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
 .n-warn b{color:#f5b84a;}
+.n-danger{background:rgba(242,102,122,.14);border:1px solid rgba(242,102,122,.35);color:#f2667a;}
 .tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
 .tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
 .tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
@@ -79,22 +80,22 @@
   <div id="root" data-composition-id="intro" data-width="1920" data-height="1080" data-duration="8">
 
   <div class="ab" style="left:0px;top:0px;width:1920px;height:1080px;background:#f5f7fb"></div>
-  <div class="ab" id="intro-t1" style="left:192px;top:330px;font-size:92px;font-weight:900;letter-spacing:-.02em;color:#121826;white-space:nowrap">A filing reaches OGSERC</div>
+  <div class="ab" id="intro-t1" style="left:192px;top:330px;font-size:80px;font-weight:900;letter-spacing:-.02em;color:#121826;white-space:nowrap">A filing reaches OGSERC</div>
   <div class="ab" id="intro-t2" style="left:196px;top:462px;font-size:46px;font-weight:500;color:#4f5b73;white-space:nowrap"><span class="w">Here</span> <span class="w">is</span> <span class="w">how</span> <span class="w">it</span> <span class="w">becomes</span> <span class="w">a</span> <span class="w">registration</span></div>
   <div class="ab" id="intro-t3" style="left:196px;top:548px;font-size:26px;color:#7b869c;white-space:nowrap">Example filing · names and numbers are illustrative</div>
-  <div class="paper" id="intro-form" style="left:1180px;top:140px;width:600px;height:800px;">
+  <div class="paper" id="intro-form" style="left:1250px;top:140px;width:560px;height:800px;">
     <img src="assets/ogserc-wordmark.png" alt="OGSERC" style="position:absolute;left:48px;top:44px;width:170px;height:44px">
     <div class="ab" style="left:48px;top:104px;font-size:15px;color:#7b869c">Order No. OGSERC/ORD/2026/001</div>
     <div class="ab" style="left:48px;top:140px;font-size:56px;font-weight:900;color:#14915f;letter-spacing:-.01em">REG-01D</div>
     <div class="ab" style="left:48px;top:214px;font-size:26px;font-weight:700">Application for registration</div>
     <div class="ab" style="left:48px;top:250px;font-size:19px;color:#4f5b73">Generation of 1 MW to below 10 MW</div>
-    <div class="ab" style="left:48px;top:318px;width:504px;"><div style="font-size:15px;color:#7b869c">Registered name</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Example Power Ltd</div></div>
-    <div class="ab" style="left:48px;top:400px;width:504px;"><div style="font-size:15px;color:#7b869c">Principal LGA</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Abeokuta South</div></div>
-    <div class="ab" style="left:48px;top:482px;width:504px;"><div style="font-size:15px;color:#7b869c">Primary activity</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Generation for sale</div></div>
-    <div class="ab" style="left:48px;top:564px;width:504px;"><div style="font-size:15px;color:#7b869c">Installed capacity</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">4.5 MW</div></div>
+    <div class="ab" style="left:48px;top:318px;width:464px;"><div style="font-size:15px;color:#7b869c">Registered name</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Example Power Ltd</div></div>
+    <div class="ab" style="left:48px;top:400px;width:464px;"><div style="font-size:15px;color:#7b869c">Principal LGA</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Abeokuta South</div></div>
+    <div class="ab" style="left:48px;top:482px;width:464px;"><div style="font-size:15px;color:#7b869c">Primary activity</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">Generation for sale</div></div>
+    <div class="ab" style="left:48px;top:564px;width:464px;"><div style="font-size:15px;color:#7b869c">Installed capacity</div><div style="font-size:22px;font-weight:600;margin-top:4px;border-bottom:1px solid #dde3ee;padding-bottom:10px">4.5 MW</div></div>
     <div class="ab" style="left:48px;top:690px;font-size:15px;color:#7b869c">Signed for the applicant</div>
     <svg class="ab" style="left:48px;top:712px;" width="220" height="50" viewBox="0 0 220 50"><path d="M4 34 C 20 6, 34 44, 52 24 S 84 10, 98 30 S 132 40, 150 18 S 190 26, 214 20" fill="none" stroke="#1f3b8a" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <div class="ab" id="intro-stamp" style="left:318px;top:640px;border:3px solid #1f6fd1;color:#1f6fd1;border-radius:10px;padding:10px 16px;font-weight:800;font-size:20px;line-height:1.3;white-space:nowrap">RECEIVED BY EMAIL<br><span style="font-weight:600;font-size:17px">07-Dec-2026 · 17:20</span></div>
+    <div class="ab" id="intro-stamp" style="left:280px;top:640px;border:3px solid #1f6fd1;color:#1f6fd1;border-radius:10px;padding:10px 16px;font-weight:800;font-size:20px;line-height:1.3;white-space:nowrap">RECEIVED BY EMAIL<br><span style="font-weight:600;font-size:17px">07-Dec-2026 · 17:20</span></div>
   </div>
   <div id="intro-nf" class="clip nf-host" data-start="7.4" data-duration="0.60" data-track-index="4"><div class="nf" id="intro-nfi" style="background:#9aa6bd"></div></div>
   </div>
@@ -103,7 +104,7 @@
 const tl = gsap.timeline({ paused: true });
 const $ = (s) => "#intro-" + s;
 function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
-  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1290 * s, y)); if (s === 1) { x = 0; y = 0; }
   tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
 function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
 function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
@@ -120,16 +121,16 @@ function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25
   tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
   tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
   tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
-  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.33, ease: "expo.out" }, 2.6); }
 function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
 
 tl.fromTo("#intro-form", { y: 24, rotation: -3.5 }, { y: 0, rotation: -2, duration: 1.2, ease: "expo.out" }, 0);
 tl.fromTo("#intro-t2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power2.out" }, 0.9);
-blurIn("intro-t3",1.9);
+blurIn("t3",1.9);
 tl.fromTo("#intro-stamp", { opacity: 0, scale: 1.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "power4.in" }, 3.0);
 tl.to(["#intro-t1","#intro-t2","#intro-t3"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power3.in", stagger: 0.05 }, 6.3);
 tl.to("#intro-form", { x: -520, y: -60, scale: 0.55, rotation: 0, duration: 0.8, ease: "power3.inOut" }, 6.4);
-tl.to("#intro-form", { y: -900, duration: 0.45, ease: "power3.in" }, 7.15);
+tl.to("#intro-form", { y: -900, duration: 0.4, ease: "power3.in" }, 7.2);
 nf(7.4);
 window.__timelines["intro"] = tl;
   </script>

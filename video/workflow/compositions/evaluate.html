@@ -2,10 +2,10 @@
   <style>
 #root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
 .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
-.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app{position:absolute;left:0;top:0;width:1280px;height:860px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
 .app *{box-sizing:border-box;}
 .ab{position:absolute;}
-.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb{position:absolute;left:0;top:0;width:256px;height:860px;background:#0f1520;border-right:1px solid #253046;}
 .sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
 .tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
 .tile img{height:16px;width:62px;display:block;}
@@ -50,6 +50,7 @@
 .n-accent b{color:#34c38f;}
 .n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
 .n-warn b{color:#f5b84a;}
+.n-danger{background:rgba(242,102,122,.14);border:1px solid rgba(242,102,122,.35);color:#f2667a;}
 .tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
 .tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
 .tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
@@ -135,14 +136,14 @@
       <span class="badge t-warn" id="evaluate-dp11" style="left:1180px;top:502px;">Pending</span><span class="badge t-accent" id="evaluate-dy11" style="left:1176px;top:502px;opacity:0;">Received</span>
     </div>
   </div><div class="cur" id="evaluate-cur"><div id="evaluate-cur-i"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.6 L13.6 20.3 L10.6 13.6 L16.8 13.6 Z" fill="#ffffff" stroke="#0b0f17" stroke-width="1.4" stroke-linejoin="round"/></svg></div></div></div></div>
-<div id="evaluate-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" id="evaluate-rci" style="background:#3fc1c9"><div class="rc-stage" id="evaluate-rcs">Stage 3 · Evaluate</div><div class="rc-role"><span class="w">Evaluating</span> <span class="w">officer</span></div><div class="rc-task" id="evaluate-rct">Works through the EVAL-01 checks</div></div></div><div id="evaluate-cap1" class="clip cap-host" data-start="3" data-duration="4.3" data-track-index="2"><div class="cap" id="evaluate-cap1i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Automatic</span> <span class="w">checks</span> <span class="w">fill</span> <span class="w">in.</span> <span class="w">The</span> <span class="w">rest:</span> <span class="w">Y,</span> <span class="w">N</span> <span class="w">or</span> <span class="w">N/A.</span></div></div></div><div id="evaluate-cap2" class="clip cap-host" data-start="7.8" data-duration="3.5" data-track-index="2"><div class="cap" id="evaluate-cap2i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Each</span> <span class="w">Schedule</span> <span class="w">2</span> <span class="w">document</span> <span class="w">ticked</span> <span class="w">as</span> <span class="w">received</span></div></div></div><div id="evaluate-cap3" class="clip cap-host" data-start="12.9" data-duration="3.5" data-track-index="2"><div class="cap" id="evaluate-cap3i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Mark</span> <span class="w">complete</span> <span class="w">starts</span> <span class="w">the</span> <span class="w">30-day</span> <span class="w">decision</span> <span class="w">clock</span></div></div></div><div id="evaluate-cap4" class="clip cap-host" data-start="16.6" data-duration="2.8" data-track-index="2"><div class="cap" id="evaluate-cap4i"><div class="cap-role" style="color:#b39dfa">If something is missing</div><div class="cap-text"><span class="w">The</span> <span class="w">supervisor</span> <span class="w">issues</span> <span class="w">a</span> <span class="w">deficiency</span> <span class="w">notice:</span> <span class="w">14</span> <span class="w">days</span></div></div></div><div id="evaluate-nf" class="clip nf-host" data-start="19.4" data-duration="0.60" data-track-index="4"><div class="nf" id="evaluate-nfi" style="background:#34c38f"></div></div>
+<div id="evaluate-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" data-layout-allow-overlap data-layout-allow-occlusion id="evaluate-rci" style="background:#3fc1c9"><div class="rc-stage" id="evaluate-rcs">Stage 3 · Evaluate</div><div class="rc-role"><span class="w">Evaluating</span> <span class="w">officer</span></div><div class="rc-task" id="evaluate-rct">Works through the EVAL-01 checks</div></div></div><div id="evaluate-cap1" class="clip cap-host" data-start="3" data-duration="4.3" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="evaluate-cap1i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Automatic</span> <span class="w">checks</span> <span class="w">fill</span> <span class="w">in.</span> <span class="w">The</span> <span class="w">rest:</span> <span class="w">Y,</span> <span class="w">N</span> <span class="w">or</span> <span class="w">N/A.</span></div></div></div><div id="evaluate-cap2" class="clip cap-host" data-start="7.8" data-duration="3.5" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="evaluate-cap2i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Each</span> <span class="w">Schedule</span> <span class="w">2</span> <span class="w">document</span> <span class="w">ticked</span> <span class="w">as</span> <span class="w">received</span></div></div></div><div id="evaluate-cap3" class="clip cap-host" data-start="12.9" data-duration="3.5" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="evaluate-cap3i"><div class="cap-role" style="color:#3fc1c9">Evaluating officer</div><div class="cap-text"><span class="w">Mark</span> <span class="w">complete</span> <span class="w">starts</span> <span class="w">the</span> <span class="w">30-day</span> <span class="w">decision</span> <span class="w">clock</span></div></div></div><div id="evaluate-cap4" class="clip cap-host" data-start="16.6" data-duration="2.8" data-track-index="2"><div class="cap" data-layout-allow-overlap data-layout-allow-occlusion id="evaluate-cap4i"><div class="cap-role" style="color:#b39dfa">If something is missing</div><div class="cap-text"><span class="w">The</span> <span class="w">supervisor</span> <span class="w">issues</span> <span class="w">a</span> <span class="w">deficiency</span> <span class="w">notice:</span> <span class="w">14</span> <span class="w">days</span></div></div></div><div id="evaluate-nf" class="clip nf-host" data-start="19.4" data-duration="0.60" data-track-index="4"><div class="nf" id="evaluate-nfi" style="background:#34c38f"></div></div>
   </div>
   <script>
 
 const tl = gsap.timeline({ paused: true });
 const $ = (s) => "#evaluate-" + s;
 function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
-  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1290 * s, y)); if (s === 1) { x = 0; y = 0; }
   tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
 function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
 function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
@@ -159,7 +160,7 @@ function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25
   tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
   tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
   tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
-  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.33, ease: "expo.out" }, 2.6); }
 function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
 
 rc();

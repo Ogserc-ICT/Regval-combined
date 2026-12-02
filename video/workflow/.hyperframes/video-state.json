@@ -1,7 +1,7 @@
 {
   "version": 1,
   "historyId": "5b8a27c4-ae0b-4e0e-96c2-514c96edc97a",
-  "currentRevision": null,
+  "currentRevision": "1d2f7cc6-2a28-4a83-89a9-d88da771b812",
   "pendingChanges": false,
   "files": {
     "AGENTS.md": {
@@ -33,48 +33,48 @@
       "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e8\\e836b2671561d7247e6842b796c45a5c30c233d12ee0fc11bff228c48c6bb29c"
     },
     "compositions/admin.html": {
-      "hash": "1888b4079f77fccf8aef6d57119dc1047462a85d177f7d52b4b2e686f3d9d8eb",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\18\\1888b4079f77fccf8aef6d57119dc1047462a85d177f7d52b4b2e686f3d9d8eb"
+      "hash": "0a7407a91108a51282e42d66a30ae93a941c7767f8799b724cf3557bd599670a",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0a\\0a7407a91108a51282e42d66a30ae93a941c7767f8799b724cf3557bd599670a"
     },
     "compositions/assign.html": {
-      "hash": "764304e82f4708976c45d2569bbfde8321ebbcefb5820c91aadab6d934f5096b",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\76\\764304e82f4708976c45d2569bbfde8321ebbcefb5820c91aadab6d934f5096b"
+      "hash": "018970db89abdf14182bb8c759d42d1ab696a09ce1a6fd2d88300cbf0e60e010",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\01\\018970db89abdf14182bb8c759d42d1ab696a09ce1a6fd2d88300cbf0e60e010"
     },
     "compositions/decide.html": {
-      "hash": "e459cf2263275f427a3780fc52c2bed39e5b881501e1064ac3bfb0af1cd8af14",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e4\\e459cf2263275f427a3780fc52c2bed39e5b881501e1064ac3bfb0af1cd8af14"
+      "hash": "3fc8cb0392f1dfaa0d3c35b8c368e47e49138e95d9b340bcf0f65ccc3ddc64cf",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\3f\\3fc8cb0392f1dfaa0d3c35b8c368e47e49138e95d9b340bcf0f65ccc3ddc64cf"
     },
     "compositions/evaluate.html": {
-      "hash": "4fcd2b5932b1fccb356a87069fc674b871ac2b5566cf86397625fd3f943a06f9",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\4f\\4fcd2b5932b1fccb356a87069fc674b871ac2b5566cf86397625fd3f943a06f9"
+      "hash": "c608687ce3cf6295a30c84c9b916b538500154948d3e385c68f8fa1f9151809f",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c6\\c608687ce3cf6295a30c84c9b916b538500154948d3e385c68f8fa1f9151809f"
     },
     "compositions/finance.html": {
-      "hash": "270d1477018da7e95f16349d829aca4dacb3b69fca2028992eea73020e2cb48e",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\27\\270d1477018da7e95f16349d829aca4dacb3b69fca2028992eea73020e2cb48e"
+      "hash": "74157c726cd1895eff166423adfc5ee10ba856147b3d175fc9df4a597bdf3d53",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\74\\74157c726cd1895eff166423adfc5ee10ba856147b3d175fc9df4a597bdf3d53"
     },
     "compositions/intro.html": {
-      "hash": "1140bda438c4bb3d8aa7fbfaa809a2e6376e949c2b7fb066c3d6cab48706e992",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\1140bda438c4bb3d8aa7fbfaa809a2e6376e949c2b7fb066c3d6cab48706e992"
+      "hash": "87963ef3fedfabf51c807e12b701c0d7bd0ff3fe2347ebfad54353012effbec3",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\87\\87963ef3fedfabf51c807e12b701c0d7bd0ff3fe2347ebfad54353012effbec3"
     },
     "compositions/issue.html": {
-      "hash": "8bcda30cdfbbefb96916db0dbedeb95deed55be2113f95af27f152233124e3fa",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\8b\\8bcda30cdfbbefb96916db0dbedeb95deed55be2113f95af27f152233124e3fa"
+      "hash": "0e8fdbcdd5e57828e5807ae4ac818e82be7c053fb786901626eb70a074be4c99",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0e\\0e8fdbcdd5e57828e5807ae4ac818e82be7c053fb786901626eb70a074be4c99"
     },
     "compositions/outro.html": {
-      "hash": "113753ebe78e944d75415894193a622dfff21082210a74a593b96146d3633fc9",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\113753ebe78e944d75415894193a622dfff21082210a74a593b96146d3633fc9"
+      "hash": "29f60994eddebe384898d448689225e0b3c0e17ebb390687dcdb955585febf7e",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\29\\29f60994eddebe384898d448689225e0b3c0e17ebb390687dcdb955585febf7e"
     },
     "compositions/receive.html": {
-      "hash": "0738f57c5d5a6e3683ccc16dbc7b698b687c7db6d41b4905b550210f25b0f096",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\07\\0738f57c5d5a6e3683ccc16dbc7b698b687c7db6d41b4905b550210f25b0f096"
+      "hash": "0a9c5ec1c1973b69aff28adadb81b6d24e31dd0abf04913241bbe2246d322742",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0a\\0a9c5ec1c1973b69aff28adadb81b6d24e31dd0abf04913241bbe2246d322742"
     },
     "hyperframes.json": {
       "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
       "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
     },
     "index.html": {
-      "hash": "2b30b77dfc515da29046ae0a18910cba86b51404a01bbfe706640455857fac49",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\2b\\2b30b77dfc515da29046ae0a18910cba86b51404a01bbfe706640455857fac49"
+      "hash": "66a2a933943bd95131d3b1a4e90d90407b6c8a025ce1313c74224c0c2b8b8795",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\66\\66a2a933943bd95131d3b1a4e90d90407b6c8a025ce1313c74224c0c2b8b8795"
     },
     "meta.json": {
       "hash": "ef5ce78ce53cd771485c6fe32b776932596019889878957a86fff4ddf5d69380",
@@ -85,19 +85,903 @@
       "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\13\\13eb396df8ed59f45425c62c02518cf8d8c608e10b8b71f51f6bf96e2e3daced"
     },
     "sfx-events.json": {
-      "hash": "84f9d7bd3830ea11781953076630dcb854a5d858e52a6a176a18ce2418047a89",
-      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\84\\84f9d7bd3830ea11781953076630dcb854a5d858e52a6a176a18ce2418047a89"
+      "hash": "e132cb2627d4c76963b89059f875b16cd243515f5af953c02d0a64beed68a663",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e1\\e132cb2627d4c76963b89059f875b16cd243515f5af953c02d0a64beed68a663"
+    },
+    "assets/sfx/click_1.wav": {
+      "hash": "701b627c71b7b03facaebb700f1a76304c9a3c19ea1a60be33142cd5b59c1659",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\70\\701b627c71b7b03facaebb700f1a76304c9a3c19ea1a60be33142cd5b59c1659"
+    },
+    "assets/sfx/click_2.wav": {
+      "hash": "c51f7e795af466c3241b0e3ae116097d66f31cf081c7aecdac405d742caea5b1",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c5\\c51f7e795af466c3241b0e3ae116097d66f31cf081c7aecdac405d742caea5b1"
+    },
+    "assets/sfx/click_3.wav": {
+      "hash": "12ba3eca5259ba377fe37f3ff33c932cf85a263559fec3049c6ca8c39e3b76da",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\12\\12ba3eca5259ba377fe37f3ff33c932cf85a263559fec3049c6ca8c39e3b76da"
+    },
+    "assets/sfx/impact.wav": {
+      "hash": "ec650f19b62840c32348dacc597d7a3a12c813c2993506ac32baeb277f7cce80",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\ec\\ec650f19b62840c32348dacc597d7a3a12c813c2993506ac32baeb277f7cce80"
+    },
+    "assets/sfx/manifest.json": {
+      "hash": "1cf623509d4eafbc931e6da4772900c1b4d0caae49e27fb5e1e792f85145f04c",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\1c\\1cf623509d4eafbc931e6da4772900c1b4d0caae49e27fb5e1e792f85145f04c"
+    },
+    "assets/sfx/pop_1.wav": {
+      "hash": "cf0b4509d6d5eb3f06db2504ff346eb148f770d3909db76cd609fe0f39a86233",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\cf\\cf0b4509d6d5eb3f06db2504ff346eb148f770d3909db76cd609fe0f39a86233"
+    },
+    "assets/sfx/pop_2.wav": {
+      "hash": "d32f87cf5c8e69aa5328b41326aec64936d282d72fbe452002a17c79822c7d8d",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\d3\\d32f87cf5c8e69aa5328b41326aec64936d282d72fbe452002a17c79822c7d8d"
+    },
+    "assets/sfx/riser.wav": {
+      "hash": "85237e376e10a67e761d1beafd0e28a36664c6cfe26a6dcc2580a7c43ce1e332",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\85\\85237e376e10a67e761d1beafd0e28a36664c6cfe26a6dcc2580a7c43ce1e332"
+    },
+    "assets/sfx/stamp.wav": {
+      "hash": "8c3b492b2cc9b6a2b6b7d479f7518ba44cf1bae0a0e55fdb0a7678451a1f1e0b",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\8c\\8c3b492b2cc9b6a2b6b7d479f7518ba44cf1bae0a0e55fdb0a7678451a1f1e0b"
+    },
+    "assets/sfx/type1.wav": {
+      "hash": "c3a60b2dff4b3f1fc4b1083b8457ebea82eb7bb1d5c3407c3cddd7f7896b7dd9",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c3\\c3a60b2dff4b3f1fc4b1083b8457ebea82eb7bb1d5c3407c3cddd7f7896b7dd9"
+    },
+    "assets/sfx/whoosh_1.wav": {
+      "hash": "35e62f35b87fb54436d5aaccc7e10861b172f7f3d534de0ee076fcb230330d17",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\35\\35e62f35b87fb54436d5aaccc7e10861b172f7f3d534de0ee076fcb230330d17"
+    },
+    "assets/sfx/whoosh_2.wav": {
+      "hash": "674a93c896decd06a5a05b782dca4e078f1f6227ef5cee5dd2abd36ca4edfcc6",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\67\\674a93c896decd06a5a05b782dca4e078f1f6227ef5cee5dd2abd36ca4edfcc6"
+    },
+    "assets/sfx/whoosh_3.wav": {
+      "hash": "9456a25bdb2113733253d13de47273de0cf765fa0248d715dd1e38194780c907",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\94\\9456a25bdb2113733253d13de47273de0cf765fa0248d715dd1e38194780c907"
+    },
+    "REVIEW.md": {
+      "hash": "6e65a55d2ebb189a65150ec60a6a47e0c7721f54f1788a44ac6aee6a4a1ba995",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\6e\\6e65a55d2ebb189a65150ec60a6a47e0c7721f54f1788a44ac6aee6a4a1ba995"
     }
   },
-  "revisions": {},
+  "revisions": {
+    "90ac167f-6f72-43df-b3e0-9fb44a361f12": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796198384682,
+      "endedAt": 1796198384722,
+      "files": {
+        "compositions/admin.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\18\\1888b4079f77fccf8aef6d57119dc1047462a85d177f7d52b4b2e686f3d9d8eb",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0a\\0a7407a91108a51282e42d66a30ae93a941c7767f8799b724cf3557bd599670a"
+        },
+        "compositions/assign.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\76\\764304e82f4708976c45d2569bbfde8321ebbcefb5820c91aadab6d934f5096b",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\01\\018970db89abdf14182bb8c759d42d1ab696a09ce1a6fd2d88300cbf0e60e010"
+        },
+        "compositions/decide.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e4\\e459cf2263275f427a3780fc52c2bed39e5b881501e1064ac3bfb0af1cd8af14",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\3f\\3fc8cb0392f1dfaa0d3c35b8c368e47e49138e95d9b340bcf0f65ccc3ddc64cf"
+        },
+        "compositions/evaluate.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\4f\\4fcd2b5932b1fccb356a87069fc674b871ac2b5566cf86397625fd3f943a06f9",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c6\\c608687ce3cf6295a30c84c9b916b538500154948d3e385c68f8fa1f9151809f"
+        },
+        "compositions/finance.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\27\\270d1477018da7e95f16349d829aca4dacb3b69fca2028992eea73020e2cb48e",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\74\\74157c726cd1895eff166423adfc5ee10ba856147b3d175fc9df4a597bdf3d53"
+        },
+        "compositions/intro.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\1140bda438c4bb3d8aa7fbfaa809a2e6376e949c2b7fb066c3d6cab48706e992",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\50\\50b53a0a7e293b8110ec0251d559d8ae980cdd5ff7adecb58dbf92f758bca176"
+        },
+        "compositions/issue.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\8b\\8bcda30cdfbbefb96916db0dbedeb95deed55be2113f95af27f152233124e3fa",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\00\\00c6fa46499aa1c6b6c0363d7e6424db5105a3fadfab94e9feb57800d5d6cd09"
+        },
+        "compositions/outro.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\113753ebe78e944d75415894193a622dfff21082210a74a593b96146d3633fc9",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\de\\de93106dde191826461d311b5baa7ee64f73c1212750c74750c69b87ee4d4b34"
+        },
+        "compositions/receive.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\07\\0738f57c5d5a6e3683ccc16dbc7b698b687c7db6d41b4905b550210f25b0f096",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c2\\c26bb783109fde0a678a330a236a3267179b72dce0234bed6a2599a2fcdc9dcc"
+        },
+        "sfx-events.json": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\84\\84f9d7bd3830ea11781953076630dcb854a5d858e52a6a176a18ce2418047a89",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\2a\\2a71d9b691c203383c1609b7f955f66fb8d46d43651a47f399f0b6baa35e33cf"
+        }
+      }
+    },
+    "99c6932a-4acc-4bfe-a452-9634672cc79d": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796198555284,
+      "endedAt": 1796198558875,
+      "files": {
+        "assets/sfx/click_1.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\70\\701b627c71b7b03facaebb700f1a76304c9a3c19ea1a60be33142cd5b59c1659"
+        },
+        "assets/sfx/click_2.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c5\\c51f7e795af466c3241b0e3ae116097d66f31cf081c7aecdac405d742caea5b1"
+        },
+        "assets/sfx/click_3.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\12\\12ba3eca5259ba377fe37f3ff33c932cf85a263559fec3049c6ca8c39e3b76da"
+        },
+        "assets/sfx/impact.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\ec\\ec650f19b62840c32348dacc597d7a3a12c813c2993506ac32baeb277f7cce80"
+        },
+        "assets/sfx/manifest.json": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\1c\\1cf623509d4eafbc931e6da4772900c1b4d0caae49e27fb5e1e792f85145f04c"
+        },
+        "assets/sfx/pop_1.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\cf\\cf0b4509d6d5eb3f06db2504ff346eb148f770d3909db76cd609fe0f39a86233"
+        },
+        "assets/sfx/pop_2.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\d3\\d32f87cf5c8e69aa5328b41326aec64936d282d72fbe452002a17c79822c7d8d"
+        },
+        "assets/sfx/riser.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\85\\85237e376e10a67e761d1beafd0e28a36664c6cfe26a6dcc2580a7c43ce1e332"
+        },
+        "assets/sfx/stamp.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\8c\\8c3b492b2cc9b6a2b6b7d479f7518ba44cf1bae0a0e55fdb0a7678451a1f1e0b"
+        },
+        "assets/sfx/type1.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c3\\c3a60b2dff4b3f1fc4b1083b8457ebea82eb7bb1d5c3407c3cddd7f7896b7dd9"
+        },
+        "assets/sfx/whoosh_1.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\35\\35e62f35b87fb54436d5aaccc7e10861b172f7f3d534de0ee076fcb230330d17"
+        },
+        "assets/sfx/whoosh_2.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\67\\674a93c896decd06a5a05b782dca4e078f1f6227ef5cee5dd2abd36ca4edfcc6"
+        },
+        "assets/sfx/whoosh_3.wav": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\94\\9456a25bdb2113733253d13de47273de0cf765fa0248d715dd1e38194780c907"
+        },
+        "compositions/intro.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\50\\50b53a0a7e293b8110ec0251d559d8ae980cdd5ff7adecb58dbf92f758bca176",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\87\\87963ef3fedfabf51c807e12b701c0d7bd0ff3fe2347ebfad54353012effbec3"
+        },
+        "compositions/issue.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\00\\00c6fa46499aa1c6b6c0363d7e6424db5105a3fadfab94e9feb57800d5d6cd09",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0e\\0e8fdbcdd5e57828e5807ae4ac818e82be7c053fb786901626eb70a074be4c99"
+        },
+        "compositions/outro.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\de\\de93106dde191826461d311b5baa7ee64f73c1212750c74750c69b87ee4d4b34",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\29\\29f60994eddebe384898d448689225e0b3c0e17ebb390687dcdb955585febf7e"
+        },
+        "compositions/receive.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c2\\c26bb783109fde0a678a330a236a3267179b72dce0234bed6a2599a2fcdc9dcc",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\0a\\0a9c5ec1c1973b69aff28adadb81b6d24e31dd0abf04913241bbe2246d322742"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\2b\\2b30b77dfc515da29046ae0a18910cba86b51404a01bbfe706640455857fac49",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c9\\c9ae11a7aebd70fd45de00fc7dc5cfc9edba2bcd3d22079aca6bf903b2790921"
+        },
+        "sfx-events.json": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\2a\\2a71d9b691c203383c1609b7f955f66fb8d46d43651a47f399f0b6baa35e33cf",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e1\\e132cb2627d4c76963b89059f875b16cd243515f5af953c02d0a64beed68a663"
+        }
+      }
+    },
+    "b36582e3-c02b-4d4c-a685-da48b46cb08d": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796198635059,
+      "endedAt": 1796198635062,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\c9\\c9ae11a7aebd70fd45de00fc7dc5cfc9edba2bcd3d22079aca6bf903b2790921",
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\66\\66a2a933943bd95131d3b1a4e90d90407b6c8a025ce1313c74224c0c2b8b8795"
+        }
+      }
+    },
+    "1d2f7cc6-2a28-4a83-89a9-d88da771b812": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796202101238,
+      "endedAt": 1796202103243,
+      "files": {
+        "REVIEW.md": {
+          "before": null,
+          "after": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\6e\\6e65a55d2ebb189a65150ec60a6a47e0c7721f54f1788a44ac6aee6a4a1ba995"
+        }
+      }
+    }
+  },
   "checks": {
-    "latest": null,
-    "revisions": {},
-    "unversioned": []
+    "latest": {
+      "revision": null,
+      "id": "fe858c28-00e8-47f2-a191-ec594569294e"
+    },
+    "revisions": {
+      "90ac167f-6f72-43df-b3e0-9fb44a361f12": [
+        {
+          "id": "66252621-3c1e-4339-bed4-fbce8e9b10ed",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796198420171,
+          "contentHash": "5c7faf521bf2278f4ec94873eb323f356b89dd9bbab6e8d3c4938f13551563e2",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        }
+      ],
+      "99c6932a-4acc-4bfe-a452-9634672cc79d": [
+        {
+          "id": "c522eeb5-5f51-4346-b72c-8fef374cd92d",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796198596650,
+          "contentHash": "6aa1555c55ab3859bb7caf8a99630cf06dd5e73e878ab4cd20f7b8e546f3ddc3",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "fe858c28-00e8-47f2-a191-ec594569294e",
+        "scope": "project",
+        "report": "c:\\code\\ogserc-regeval-combined\\video\\workflow\\.hyperframes\\artifacts\\checks\\fe858c28-00e8-47f2-a191-ec594569294e.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796198298095,
+        "contentHash": "4955451c80c83665c644de0ac7f7604a261627726a83a7ae4831460096736f57",
+        "revision": null,
+        "inputFingerprint": "6c427a99a3fd62fd9d8ba0ef584fe7a01c78d229eab8357fd75e2b5bb363f668",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
   },
   "snapshots": {
     "latest": null,
-    "revisions": {},
+    "revisions": {
+      "90ac167f-6f72-43df-b3e0-9fb44a361f12": [
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-0",
+          "time": 0,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441548,
+          "contentHash": "7f06afba92c311a577a74610f15d0c932fd352d470963cf369c2561c7a08d82b",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-1",
+          "time": 4,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441549,
+          "contentHash": "1504c8c4b6574d2d7824ed8da25e2875c9d283a69a88c56a6864845f650f9ea8",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-2",
+          "time": 9,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441549,
+          "contentHash": "bf40c71c0e58ad3d1eade3d06598f2fcc1ae243299d6b4dbbda7e1dea4fed72d",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-3",
+          "time": 22,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441549,
+          "contentHash": "ca75b552881cdd7888518d13d8bc9f46c63fb81e312ee7a95dd770392f478b12",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-4",
+          "time": 30,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441549,
+          "contentHash": "e2b28c8a7fdf16c14a936f2a57457f0de6d04ef4756d1199638febbd98eeff8d",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-5",
+          "time": 36,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441550,
+          "contentHash": "6c0427c283f7306ed776fb83224ff403ede0d23d968ce10ee5dff00f4536591d",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-6",
+          "time": 48,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441550,
+          "contentHash": "4ca963185eacfc39431f31196108a46aa17c2c0d50c76f2884c9e395d5cbd42e",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-7",
+          "time": 52,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441550,
+          "contentHash": "aed82972fbe4a35d01dd262c51f6b4caea4afa3a52a3eab3db7a3b736890656f",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-8",
+          "time": 58,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441551,
+          "contentHash": "51b7e3f7c20f9998b7be35a86f666f4df17ef85af188be7e9530f531c674ded9",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-9",
+          "time": 66,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441551,
+          "contentHash": "646595c77f6e63ef479f92f6959428eeeff2fa4e7b30cf5e9b92b38b20c149a5",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-10",
+          "time": 70,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441551,
+          "contentHash": "3f4b877a20b9b485e4cc28face970fa472f07710a9fdac3dd1b71004637523f9",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-11",
+          "time": 80,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441552,
+          "contentHash": "d0afbb3c8265dc08d2e252d917211a4ef862accfd271b44879f0987dc5145005",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-12",
+          "time": 90,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441553,
+          "contentHash": "8d9bd8d41468d534e9d9da0af9e0f578b791300011629cccbfee42da2400aca7",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-13",
+          "time": 104,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441553,
+          "contentHash": "6df917a2d4b5ff0bef385eca43b61abda434b4e7110620a36174f4a73b8ccffc",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-14",
+          "time": 113,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441554,
+          "contentHash": "38e5b977c87357cae2d4f2aa97d8c4c1630e565e8c8be4b10b5dc6f7845435bb",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-15",
+          "time": 121,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441555,
+          "contentHash": "84ba9ca7e2310456895e9e4433b822be3d871c14aeb48771a47570e54c283bc4",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-16",
+          "time": 129,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441555,
+          "contentHash": "60a38fb06b1cd53f681ea90cede9f1b387efe51ce1d67e2528b47a02bb9e7bbd",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "b4c56bd7-9919-4dc4-b469-45fed74e20a9-17",
+          "time": 132.75,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198441556,
+          "contentHash": "91719db44028ea31cb0b6cc8b1560aa01d25b5138d27fde695182dd0145d639a",
+          "revision": "90ac167f-6f72-43df-b3e0-9fb44a361f12",
+          "inputFingerprint": "52d3c17cd8a2096920318487b6d28700e6c99b794367a3a4c0fb495c1d23eec5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        }
+      ],
+      "99c6932a-4acc-4bfe-a452-9634672cc79d": [
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-0",
+          "time": 0,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611335,
+          "contentHash": "f471f7797f09062a3f419676368c5a78607dcc78b87c8d70b89d4fd37491fd65",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-1",
+          "time": 22,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611336,
+          "contentHash": "13ac036f43aee3c9489332cd05b6e32bd21648b4e367d0a2d79b7322d45ca0d6",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-2",
+          "time": 26,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611338,
+          "contentHash": "85689cad899efc49a333ecf5e3986dfa306e4732037fd8b0ccb3f72dccc08164",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-3",
+          "time": 113,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611339,
+          "contentHash": "8f491537e4da5090801867d8fdaf7763440ddf123acf45bc0746f917c8e66068",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-4",
+          "time": 121,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611340,
+          "contentHash": "a5fc74d4c05be1b7f26cc6d6608820e22a87990e2c058d6f3efed8dd04f61cdf",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-5",
+          "time": 128.9,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611341,
+          "contentHash": "dac53b0fb49e2949d9debaefabf092fa6bf074736ecd7899f3b173016a14bed4",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        },
+        {
+          "scope": "full",
+          "id": "2c8d0280-3d93-417d-9d6a-cff9f7ddeec4-6",
+          "time": 132.75,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796198611342,
+          "contentHash": "91719db44028ea31cb0b6cc8b1560aa01d25b5138d27fde695182dd0145d639a",
+          "revision": "99c6932a-4acc-4bfe-a452-9634672cc79d",
+          "inputFingerprint": "b15f96c7d8c2a05d8b8db33e55bf64e706ef7389de7bc864cd8bb7a1a4b92896",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7"
+        }
+      ]
+    },
     "unversioned": []
-  }
+  },
+  "renders": {
+    "latest": {
+      "id": "a43b9c80-83bf-4677-a424-b02e0eb3f0a7",
+      "completedAt": 1796202382479,
+      "output": "c:\\code\\ogserc-regeval-combined\\video\\workflow\\renders\\ogserc-workflow-and-roles.mp4",
+      "status": "completed",
+      "revision": "1d2f7cc6-2a28-4a83-89a9-d88da771b812"
+    },
+    "retainedRevisions": [
+      "1d2f7cc6-2a28-4a83-89a9-d88da771b812"
+    ]
+  },
+  "pendingArtifactCleanup": []
 }

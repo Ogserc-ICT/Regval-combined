@@ -1,0 +1,198 @@
+{
+ "theme": "soft",
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "click_1",
+   "file": "click_1.wav",
+   "files": [
+    "click_1.wav"
+   ],
+   "sound": "click/trackpad",
+   "dur_s": 0.325,
+   "lufs_max": -18.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "click_2",
+   "file": "click_2.wav",
+   "files": [
+    "click_2.wav"
+   ],
+   "sound": "click/trackpad",
+   "dur_s": 0.135,
+   "lufs_max": -17.1,
+   "loop": false,
+   "ok": false,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "click_3",
+   "file": "click_3.wav",
+   "files": [
+    "click_3.wav"
+   ],
+   "sound": "click/trackpad",
+   "dur_s": 0.327,
+   "lufs_max": -18.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "pop_1",
+   "file": "pop_1.wav",
+   "files": [
+    "pop_1.wav"
+   ],
+   "sound": "ui_pop/soft",
+   "dur_s": 0.179,
+   "lufs_max": -18.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "pop_2",
+   "file": "pop_2.wav",
+   "files": [
+    "pop_2.wav"
+   ],
+   "sound": "ui_pop/soft",
+   "dur_s": 0.18,
+   "lufs_max": -19.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "type1",
+   "file": "type1.wav",
+   "files": [
+    "type1.wav"
+   ],
+   "sound": "keyboard/laptop",
+   "dur_s": 0.5,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 4,
+    "of": 5,
+    "recording": "recording 4 of 5"
+   }
+  },
+  {
+   "name": "whoosh_1",
+   "file": "whoosh_1.wav",
+   "files": [
+    "whoosh_1.wav"
+   ],
+   "sound": "whoosh/airy",
+   "dur_s": 1.77,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 4,
+    "recording": "recording 2 of 4"
+   }
+  },
+  {
+   "name": "whoosh_2",
+   "file": "whoosh_2.wav",
+   "files": [
+    "whoosh_2.wav"
+   ],
+   "sound": "whoosh/airy",
+   "dur_s": 0.436,
+   "lufs_max": -17.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 4,
+    "recording": "recording 1 of 4"
+   }
+  },
+  {
+   "name": "whoosh_3",
+   "file": "whoosh_3.wav",
+   "files": [
+    "whoosh_3.wav"
+   ],
+   "sound": "whoosh/airy",
+   "dur_s": 0.413,
+   "lufs_max": -17.9,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "stamp",
+   "file": "stamp.wav",
+   "files": [
+    "stamp.wav"
+   ],
+   "sound": "stamp/press",
+   "dur_s": 0.364,
+   "lufs_max": -20.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "riser",
+   "file": "riser.wav",
+   "files": [
+    "riser.wav"
+   ],
+   "sound": "rise/reverse",
+   "dur_s": 0.911,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 4,
+    "recording": "recording 1 of 4"
+   }
+  },
+  {
+   "name": "impact",
+   "file": "impact.wav",
+   "files": [
+    "impact.wav"
+   ],
+   "sound": "slam/title",
+   "dur_s": 0.449,
+   "lufs_max": -19.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  }
+ ]
+}
