@@ -56,3 +56,4 @@ There is nothing to import: the workbook holds no real registration records.
 - **Backups:** Neon point-in-time restore (check the retention period in Neon › Project › Settings); weekly Admin › Export registers as an extra copy.
 - **Tests:** the GitHub Actions workflow runs typecheck, lint, unit and integration tests on every push; keep it green.
 - **Go-live checks:** revisit Admin › Go-live checks until every row says Ready.
+- **Post-approval checks (from 1 Dec 2026):** registrations approved before then show 9.3–9.7 as Pending, because the checks used to lock on approval. For each one, the assigned evaluator or supervisor opens the Evaluation tab and records them (Save post-approval actions) so the file shows as closed. Nothing to set up: no migration or setting.
