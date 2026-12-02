@@ -1,0 +1,251 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
+.app{position:absolute;left:0;top:0;width:1280px;height:720px;zoom:1.5;background:#0b0f17;color:#e6ebf4;font-size:14px;overflow:hidden;}
+.app *{box-sizing:border-box;}
+.ab{position:absolute;}
+.sb{position:absolute;left:0;top:0;width:256px;height:720px;background:#0f1520;border-right:1px solid #253046;}
+.sb-logo{position:absolute;left:0;top:0;width:256px;height:64px;border-bottom:1px solid #253046;padding:9px 16px;}
+.tile{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;}
+.tile img{height:16px;width:62px;display:block;}
+.sb-logo p{margin:3px 0 0;font-size:11px;color:#6c7891;}
+.grp{position:absolute;left:8px;width:240px;}
+.grp-l{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#6c7891;padding:0 12px 6px;}
+.nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;color:#9aa6bd;font-size:14px;margin-bottom:2px;}
+.nav.on{background:rgba(52,195,143,.14);color:#34c38f;font-weight:500;}
+.hd{position:absolute;left:256px;top:0;width:1024px;height:56px;border-bottom:1px solid #253046;background:rgba(11,15,23,.85);}
+.hd .today{position:absolute;left:24px;top:19px;font-size:14px;color:#9aa6bd;margin:0;}
+.hd .today b{color:#e6ebf4;font-weight:500;}
+.hd .today span{color:#6c7891;}
+.hi{position:absolute;top:14px;color:#9aa6bd;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;}
+.bell-n{position:absolute;right:-4px;top:-3px;min-width:16px;height:16px;border-radius:8px;background:#f5b84a;color:#0b0f17;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+.who{position:absolute;right:104px;top:9px;text-align:right;line-height:1.25;}
+.who .n{font-size:14px;font-weight:500;color:#e6ebf4;}
+.who .r{font-size:12px;color:#6c7891;}
+.so{position:absolute;right:16px;top:19px;display:flex;gap:8px;align-items:center;color:#9aa6bd;font-size:14px;}
+.screen{position:absolute;left:0;top:0;width:1280px;height:720px;}
+.h1{position:absolute;font-size:20px;font-weight:600;letter-spacing:-.01em;color:#e6ebf4;white-space:nowrap;}
+.desc{position:absolute;font-size:14px;color:#9aa6bd;white-space:nowrap;}
+.card{position:absolute;border:1px solid #253046;background:#131a27;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);}
+.card-t{position:absolute;left:20px;top:14px;font-size:14px;font-weight:600;color:#e6ebf4;white-space:nowrap;}
+.card-d{position:absolute;left:20px;top:34px;font-size:12px;color:#9aa6bd;white-space:nowrap;}
+.lbl{position:absolute;font-size:12px;font-weight:500;color:#9aa6bd;white-space:nowrap;}
+.inp{position:absolute;height:34px;border:1px solid #253046;background:#0f1520;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#e6ebf4;white-space:nowrap;overflow:hidden;}
+.inp .ph{position:absolute;left:12px;color:#6c7891;}
+.inp .chev{position:absolute;right:10px;top:9px;color:#6c7891;}
+.val{display:inline-block;white-space:nowrap;}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap;}
+.btn.pri{background:#34c38f;color:#052e1f;}
+.btn.sec{border:1px solid #253046;background:#19212f;color:#e6ebf4;}
+.badge{position:absolute;display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;white-space:nowrap;}
+.t-neutral{background:#1e2738;color:#9aa6bd;}
+.t-accent{background:rgba(52,195,143,.14);color:#34c38f;}
+.t-info{background:rgba(90,169,255,.14);color:#5aa9ff;}
+.t-warn{background:rgba(245,184,74,.14);color:#f5b84a;}
+.t-danger{background:rgba(242,102,122,.14);color:#f2667a;}
+.mono{font-family:"JetBrains Mono",monospace;}
+.notice{position:absolute;border-radius:10px;padding:0 16px;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap;}
+.n-accent{background:rgba(52,195,143,.14);border:1px solid rgba(52,195,143,.35);}
+.n-accent b{color:#34c38f;}
+.n-warn{background:rgba(245,184,74,.14);border:1px solid rgba(245,184,74,.3);}
+.n-warn b{color:#f5b84a;}
+.tabs{position:absolute;height:36px;border-bottom:1px solid #253046;display:flex;gap:4px;}
+.tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:14px;color:#9aa6bd;font-weight:500;border-bottom:2px solid transparent;}
+.tab.on{color:#e6ebf4;border-bottom-color:#34c38f;}
+.fact .k{font-size:12px;color:#6c7891;}
+.fact .v{font-size:14px;color:#e6ebf4;margin-top:3px;white-space:nowrap;}
+.row{position:absolute;display:flex;align-items:center;font-size:14px;border-top:1px solid #253046;}
+.seg{position:absolute;display:flex;border:1px solid #253046;border-radius:8px;overflow:hidden;height:26px;}
+.seg span{width:40px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#9aa6bd;border-left:1px solid #253046;}
+.seg span:first-child{border-left:0;}
+.cbx{position:absolute;width:18px;height:18px;border-radius:5px;border:1.5px solid #33415c;background:#0f1520;}
+.cur{position:absolute;left:0;top:0;z-index:50;width:22px;height:22px;}
+.cur svg{display:block;}
+.cap-host{position:absolute;left:192px;top:820px;z-index:40;}
+.cap{background:#131a27;border:1px solid #33415c;border-radius:16px;padding:20px 30px 24px;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.cap-role{font-size:26px;font-weight:700;margin-bottom:6px;}
+.cap-text{font-size:40px;font-weight:700;color:#e6ebf4;letter-spacing:-.01em;white-space:nowrap;}
+.w{display:inline-block;}
+.rc-host{position:absolute;inset:0;z-index:60;}
+.rc{position:absolute;inset:0;color:#0b0f17;}
+.rc-stage{position:absolute;left:192px;top:330px;font-size:34px;font-weight:600;}
+.rc-role{position:absolute;left:186px;top:390px;font-size:132px;font-weight:900;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;}
+.rc-task{position:absolute;left:192px;top:560px;font-size:44px;font-weight:500;white-space:nowrap;}
+.nf-host{position:absolute;inset:0;z-index:70;}
+.nf{position:absolute;inset:0;}
+.paper{position:absolute;background:#fff;color:#121826;border-radius:6px;box-shadow:0 30px 60px rgba(16,24,40,.22),0 2px 6px rgba(16,24,40,.08);}
+</style>
+  <div id="root" data-composition-id="receive" data-width="1920" data-height="1080" data-duration="26">
+<div class="cam" id="receive-cam"><div class="app">
+  <aside class="sb"><div class="sb-logo"><span class="tile"><img src="assets/ogserc-wordmark.png" alt="OGSERC"></span><p>Registration &amp; Evaluation</p></div><div class="grp" style="top:76px"><div class="grp-l">Overview</div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>Dashboard</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Messages</span></div></div><div class="grp" style="top:188px"><div class="grp-l">Registration</div><div class="nav on"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="m16 12 2 2 4-4"/><path d="M22 6V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2h4.001A2 2 0 0022 17v-1.344"/></svg><span>Register</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Payments &amp; Finance</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1"/><path d="M16 16a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1"/><path d="M21 6a2 2 0 0 0-.586-1.414l-2-2A2 2 0 0 0 17 2h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1z"/></svg><span>Documents</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>Evaluation</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg><span>Own-use</span></div></div><div class="grp" style="top:414px"><div class="grp-l">Records</div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>Reports</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Audit log</span></div></div><div class="grp" style="top:526px"><div class="grp-l">Admin</div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg><span>Reference data</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg><span>Holidays</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Signatories</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Staff &amp; roles</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg><span>Daily review</span></div><div class="nav"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Export registers</span></div></div></aside>
+  <header class="hd">
+    <p class="today">Today <b id="receive-today">07-Dec-2026</b><span> · Africa/Lagos</span></p>
+    <div class="hi" style="left:600px"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></div>
+    <div class="hi" id="receive-bell" style="left:632px"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div>
+    <div class="hi" style="left:664px"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div>
+    <div class="who"><div class="n" id="receive-who">Officer B</div><div class="r" id="receive-whor">Registration officer</div></div>
+    <div class="so"><svg  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>Sign out</span></div>
+  </header><div class="screen" id="receive-sa">
+    <div class="h1" style="left:280px;top:78px;">New submission</div>
+    <div class="desc" style="left:280px;top:108px;">Record a filing on forms REG-01A to REG-01K.</div>
+    <div class="card"  style="left:280px;top:136px;width:976px;height:96px;"><div class="card-t">Submission</div></div>
+    <div class="lbl" style="left:300px;top:165px;">Filing type *</div>
+  <div class="inp" style="left:300px;top:184px;width:300px;"><span class="ph" id="receive-f1-ph">Select…</span><span class="val" id="receive-f1" style="opacity:0">New</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <div class="lbl" style="left:620px;top:165px;">Form filed *</div>
+  <div class="inp" style="left:620px;top:184px;width:616px;"><span class="ph" id="receive-f2-ph">Select…</span><span class="val" id="receive-f2" style="opacity:0">REG-01D – Generation of 1 MW to below 10 MW</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <div class="card"  style="left:280px;top:244px;width:976px;height:96px;"><div class="card-t">Identity and service area</div></div>
+    <div class="lbl" style="left:300px;top:273px;">Registered name *</div>
+  <div class="inp" style="left:300px;top:292px;width:460px;"><span class="val" id="receive-f3" style="opacity:0">Example Power Ltd</span></div>
+    <div class="lbl" style="left:780px;top:273px;">Principal LGA *</div>
+  <div class="inp" style="left:780px;top:292px;width:456px;"><span class="ph" id="receive-f4-ph">Select…</span><span class="val" id="receive-f4" style="opacity:0">Abeokuta South</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <div class="card"  style="left:280px;top:352px;width:976px;height:96px;"><div class="card-t">Activities and capacity</div></div>
+    <div class="lbl" style="left:300px;top:381px;">Primary activity *</div>
+  <div class="inp" style="left:300px;top:400px;width:460px;"><span class="ph" id="receive-f5-ph">Select…</span><span class="val" id="receive-f5" style="opacity:0">Generation for sale (on-grid / off-grid / embedded)</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <div class="lbl" style="left:780px;top:381px;">Installed capacity (MW)</div>
+  <div class="inp" style="left:780px;top:400px;width:180px;"><span class="val" id="receive-f6" style="opacity:0">4.5</span></div>
+    <span class="badge t-accent" id="receive-cat" style="left:976px;top:408px;">Category D · Fee ₦300,000</span>
+    <div class="card"  style="left:280px;top:460px;width:976px;height:96px;"><div class="card-t">Receipt</div></div>
+    <div class="lbl" style="left:300px;top:489px;">Date received *</div>
+  <div class="inp" style="left:300px;top:508px;width:200px;"><span class="val" id="receive-f7" style="opacity:0">07-Dec-2026</span></div>
+    <div class="lbl" style="left:520px;top:489px;">Time received *</div>
+  <div class="inp" style="left:520px;top:508px;width:140px;"><span class="val" id="receive-f8" style="opacity:0">17:20</span></div>
+    <div class="lbl" style="left:680px;top:489px;">Channel *</div>
+  <div class="inp" style="left:680px;top:508px;width:200px;"><span class="ph" id="receive-f9-ph">Select…</span><span class="val" id="receive-f9" style="opacity:0">Email</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <span class="badge t-warn" id="receive-deem" style="left:900px;top:516px;">Deemed receipt 08-Dec-2026</span>
+    <div class="btn pri" id="receive-save" style="left:1106px;top:576px;width:150px;height:34px;">Save submission</div>
+  </div><div class="screen" id="receive-sb" style="opacity:0">
+    <div class="h1" style="left:280px;top:78px;">Example Power Ltd</div>
+  <span class="badge t-warn" id="receive-status" style="left:468px;top:82px;">Acknowledged - Awaiting Payment</span>
+  <div class="desc" style="left:280px;top:110px;"><span class="mono" style="color:#e6ebf4">OGSERC/ACK/2026/00042</span> · REG-01D · Category D · New registration</div>
+    <div class="notice n-accent" style="left:280px;top:140px;width:976px;height:40px;"><b>Saved as OGSERC/ACK/2026/00042</b></div>
+    <div class="notice n-warn" style="left:280px;top:188px;width:976px;height:40px;"><b>Next action</b><span>Await payment of ₦300,000, then Finance confirmation</span></div>
+    <div class="tabs" style="left:280px;top:244px;width:976px;"><div class="tab on" id="receive-tsum">Summary</div><div class="tab" >Details</div><div class="tab" >Documents</div><div class="tab" id="receive-tpay">Payments</div><div class="tab" >Evaluation</div><div class="tab" >History</div></div>
+    <div class="ab" id="receive-psum" style="left:0px;top:0px;width:1280px;height:720px;">
+      <div class="card"  style="left:280px;top:296px;width:976px;height:176px;"><div class="card-t">Receipt and fees</div>
+        <div class="ab fact" style="left:20px;top:52px;"><div class="k">Date received</div><div class="v" >07-Dec-2026 17:20 · Email</div></div>
+        <div class="ab fact" style="left:340px;top:52px;"><div class="k">Deemed receipt</div><div class="v" id="receive-dr">08-Dec-2026</div></div>
+        <div class="ab fact" style="left:660px;top:52px;"><div class="k">ACK year</div><div class="v" >2026</div></div>
+        <div class="ab fact" style="left:20px;top:108px;"><div class="k">Registration fee</div><div class="v" >₦300,000</div></div>
+        <div class="ab fact" style="left:340px;top:108px;"><div class="k">Late charge</div><div class="v" >₦0 · on time</div></div>
+        <div class="ab fact" style="left:660px;top:108px;"><div class="k">Balance</div><div class="v" >₦300,000</div></div></div>
+    </div>
+    <div class="ab" id="receive-ppay" style="left:0px;top:0px;width:1280px;height:720px;opacity:0">
+      <div class="card"  style="left:280px;top:296px;width:976px;height:100px;"><div class="card-t">Record a payment</div></div>
+      <div class="lbl" style="left:300px;top:325px;">Date received *</div>
+  <div class="inp" style="left:300px;top:344px;width:170px;"><span class="val" id="receive-g1" style="">07-Dec-2026</span></div>
+      <div class="lbl" style="left:486px;top:325px;">Amount (₦) *</div>
+  <div class="inp" style="left:486px;top:344px;width:150px;"><span class="val" id="receive-g2" style="opacity:0">300,000</span></div>
+      <div class="lbl" style="left:652px;top:325px;">Channel</div>
+  <div class="inp" style="left:652px;top:344px;width:150px;"><span class="ph" id="receive-g3-ph">Select…</span><span class="val" id="receive-g3" style="opacity:0">Remita</span><span class="chev"><svg  width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <div class="lbl" style="left:818px;top:325px;">RRR / bank reference</div>
+  <div class="inp" style="left:818px;top:344px;width:250px;"><span class="val mono" id="receive-g4" style="opacity:0">280419375521</span></div>
+      <div class="btn pri" id="receive-rec" style="left:1084px;top:344px;width:152px;height:34px;">Record payment</div>
+      <div class="card"  style="left:280px;top:410px;width:976px;height:110px;"><div class="card-t">Ledger</div></div>
+      <div class="row" id="receive-led" style="left:281px;top:462px;width:974px;height:52px;opacity:0;border-top:1px solid #253046">
+        <span class="ab mono" style="left:20px;font-size:13px">OGSERC/PAY/2026/00031</span><span class="ab" style="left:240px">07-Dec-2026</span>
+        <span class="ab" style="left:380px;font-weight:600">₦300,000</span><span class="ab" style="left:500px;color:#9aa6bd">Remita · 280419375521</span>
+        <span class="badge t-warn" style="left:820px;top:15px">With Finance</span></div>
+    </div>
+  </div><div class="cur" id="receive-cur"><div id="receive-cur-i"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.6 L13.6 20.3 L10.6 13.6 L16.8 13.6 Z" fill="#ffffff" stroke="#0b0f17" stroke-width="1.4" stroke-linejoin="round"/></svg></div></div></div></div>
+<div id="receive-rc" class="clip rc-host" data-start="0" data-duration="3.2" data-track-index="3"><div class="rc" id="receive-rci" style="background:#5aa9ff"><div class="rc-stage" id="receive-rcs">Stage 1 · Receive</div><div class="rc-role"><span class="w">Registration</span> <span class="w">officer</span></div><div class="rc-task" id="receive-rct">Records the filing and issues the ACK</div></div></div><div id="receive-cap1" class="clip cap-host" data-start="9" data-duration="3.1" data-track-index="2"><div class="cap" id="receive-cap1i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">The</span> <span class="w">app</span> <span class="w">works</span> <span class="w">out</span> <span class="w">the</span> <span class="w">category</span> <span class="w">and</span> <span class="w">the</span> <span class="w">fee</span></div></div></div><div id="receive-cap2" class="clip cap-host" data-start="12.3" data-duration="3.6" data-track-index="2"><div class="cap" id="receive-cap2i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Email</span> <span class="w">after</span> <span class="w">17:00</span> <span class="w">counts</span> <span class="w">from</span> <span class="w">the</span> <span class="w">next</span> <span class="w">working</span> <span class="w">day</span></div></div></div><div id="receive-cap3" class="clip cap-host" data-start="17.5" data-duration="3.6" data-track-index="2"><div class="cap" id="receive-cap3i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">ACK</span> <span class="w">number</span> <span class="w">issued,</span> <span class="w">deemed</span> <span class="w">receipt</span> <span class="w">date</span> <span class="w">fixed</span></div></div></div><div id="receive-cap4" class="clip cap-host" data-start="22.1" data-duration="3.3" data-track-index="2"><div class="cap" id="receive-cap4i"><div class="cap-role" style="color:#5aa9ff">Registration officer</div><div class="cap-text"><span class="w">Payment</span> <span class="w">recorded.</span> <span class="w">Finance</span> <span class="w">must</span> <span class="w">confirm</span> <span class="w">it.</span></div></div></div><div id="receive-nf" class="clip nf-host" data-start="25.4" data-duration="0.60" data-track-index="4"><div class="nf" id="receive-nfi" style="background:#f5b84a"></div></div>
+  </div>
+  <script>
+
+const tl = gsap.timeline({ paused: true });
+const $ = (s) => "#receive-" + s;
+function cam(px, py, s, t, d) { const X = px * 1.5, Y = py * 1.5; let x = 960 - X * s, y = 440 - Y * s;
+  x = Math.min(0, Math.max(1920 - 1920 * s, x)); y = Math.min(0, Math.max(1080 - 1080 * s, y)); if (s === 1) { x = 0; y = 0; }
+  tl.to($("cam"), { x, y, scale: s, duration: d || 0.9, ease: "power2.inOut" }, t); }
+function mv(x, y, t, d) { tl.to($("cur"), { x, y, duration: d || 0.55, ease: "power3.inOut" }, t); }
+function click(t) { tl.to($("cur-i"), { scale: 0.8, duration: 0.06, ease: "power2.out" }, t).to($("cur-i"), { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.06); }
+function show(id, t, d) { tl.fromTo($(id), { opacity: 0 }, { opacity: 1, duration: d || 0.25, ease: "power2.out" }, t); }
+function hide(id, t, d) { tl.to($(id), { opacity: 0, duration: d || 0.18, ease: "power3.in" }, t); }
+function pop(id, t) { tl.fromTo($(id), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, t); }
+function type(id, t, n) { tl.fromTo($(id), { opacity: 1, clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: Math.max(0.12, n * 0.04), ease: "steps(" + n + ")" }, t); }
+function blurIn(id, t) { tl.fromTo($(id), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, t); }
+function cap(i, start, dur) { const c = $("cap" + i + "i");
+  tl.fromTo(c + " .cap-role", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, start);
+  tl.fromTo(c + " .cap-text .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power2.out" }, start + 0.05);
+  tl.to(c, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, start + dur - 0.24); }
+function rc() { tl.fromTo($("rcs"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.05);
+  tl.fromTo($("rci") + " .rc-role .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power2.out" }, 0.15);
+  tl.fromTo($("rct"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.55);
+  tl.fromTo($("rci"), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "power3.inOut" }, 2.55);
+  tl.fromTo($("cam"), { scale: 1.05, x: -48, y: -27 }, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "expo.out" }, 2.6); }
+function nf(start) { tl.fromTo($("nfi"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" }, start); }
+
+rc();
+tl.set($("cur"), { x: 1000, y: 640 }, 0);
+cam(640,250,1.3,2.95);
+mv(450,201,3.1);
+click(3.7);
+hide("f1-ph",3.7,0.05);
+show("f1",3.75,0.1);
+mv(900,201,3.95);
+click(4.55);
+hide("f2-ph",4.55,0.05);
+show("f2",4.6,0.1);
+mv(500,309,4.85);
+click(5.45);
+type("f3",5.55,17);
+mv(1000,309,6.4);
+click(7);
+hide("f4-ph",7,0.05);
+show("f4",7.05,0.1);
+cam(660,400,1.3,7.2);
+mv(520,417,7.35);
+click(7.95);
+hide("f5-ph",7.95,0.05);
+show("f5",8,0.1);
+mv(860,417,8.25);
+click(8.85);
+type("f6",8.95,3);
+pop("cat",9.3);
+cap(1,9,3.1);
+cam(700,520,1.35,9.7);
+mv(400,525,10);
+click(10.6);
+type("f7",10.7,11);
+mv(590,525,11.2);
+click(11.8);
+type("f8",11.9,5);
+mv(780,525,12.200000000000001);
+click(12.8);
+hide("f9-ph",12.8,0.05);
+show("f9",12.850000000000001,0.1);
+pop("deem",13.2);
+cap(2,12.3,3.6);
+cam(1000,560,1.3,15.6,0.7);
+mv(1180,593,16.1);
+click(16.7);
+tl.to($("save"), { scale: 0.96, duration: 0.06 }, 16.7).to($("save"), { scale: 1, duration: 0.12 }, 16.759999999999998);
+tl.set($("sa"), { opacity: 0 }, 16.9); tl.set($("sb"), { opacity: 1 }, 16.9);
+tl.fromTo($("cam"), { scale: 1.08, x: -76.8, y: -43.2 }, { scale: 1, x: 0, y: 0, duration: 0.5, ease: "expo.out" }, 16.9);
+cam(420,160,1.6,17.5);
+cap(3,17.5,3.6);
+cam(560,360,1.45,19.3);
+tl.fromTo($("dr"), { color: "#e6ebf4" }, { color: "#f5b84a", duration: 0.3 }, 19.9);
+cam(760,330,1.15,21.1,0.7);
+mv(568,262,21.2);
+click(21.8);
+tl.set($("tsum"), { color: "#9aa6bd", borderBottomColor: "transparent" }, 21.8); tl.set($("tpay"), { color: "#e6ebf4", borderBottomColor: "#34c38f" }, 21.8);
+tl.set($("psum"), { opacity: 0 }, 21.8); tl.set($("ppay"), { opacity: 1 }, 21.8);
+mv(560,361,21.95);
+click(22.55);
+type("g2",22.650000000000002,7);
+mv(720,361,22.95);
+click(23.55);
+hide("g3-ph",23.55,0.05);
+show("g3",23.6,0.1);
+mv(940,361,23.8);
+click(24.4);
+type("g4",24.5,12);
+mv(1160,361,25);
+click(25.6);
+pop("led",25.75);
+cap(4,22.1,3.3);
+nf(25.4);
+window.__timelines["receive"] = tl;
+  </script>
+</template>

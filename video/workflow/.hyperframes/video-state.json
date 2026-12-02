@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "historyId": "5b8a27c4-ae0b-4e0e-96c2-514c96edc97a",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "SPEC.md": {
+      "hash": "60d5a4674f24be32eb47a0dc21a8f9ed94f66bc4cfbfdbeea5cda0194e496106",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\60\\60d5a4674f24be32eb47a0dc21a8f9ed94f66bc4cfbfdbeea5cda0194e496106"
+    },
+    "STORYLINES.md": {
+      "hash": "1f02adb1e323ef6ead3736e35cde04ce590103ffd9865f7ae8a1492a4bd0a4b9",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\1f\\1f02adb1e323ef6ead3736e35cde04ce590103ffd9865f7ae8a1492a4bd0a4b9"
+    },
+    "assets/ogserc-logo.png": {
+      "hash": "d29b3e60da5352600361745c0475e7d5fcf89f219fae653a67500ef68f2e4db1",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\d2\\d29b3e60da5352600361745c0475e7d5fcf89f219fae653a67500ef68f2e4db1"
+    },
+    "assets/ogserc-mark.png": {
+      "hash": "db1ebc9c3a7a88db9baf7f2dba0fb000547bc1b3d47cf2af9de5ee69a4d8964b",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\db\\db1ebc9c3a7a88db9baf7f2dba0fb000547bc1b3d47cf2af9de5ee69a4d8964b"
+    },
+    "assets/ogserc-wordmark.png": {
+      "hash": "e836b2671561d7247e6842b796c45a5c30c233d12ee0fc11bff228c48c6bb29c",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e8\\e836b2671561d7247e6842b796c45a5c30c233d12ee0fc11bff228c48c6bb29c"
+    },
+    "compositions/admin.html": {
+      "hash": "1888b4079f77fccf8aef6d57119dc1047462a85d177f7d52b4b2e686f3d9d8eb",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\18\\1888b4079f77fccf8aef6d57119dc1047462a85d177f7d52b4b2e686f3d9d8eb"
+    },
+    "compositions/assign.html": {
+      "hash": "764304e82f4708976c45d2569bbfde8321ebbcefb5820c91aadab6d934f5096b",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\76\\764304e82f4708976c45d2569bbfde8321ebbcefb5820c91aadab6d934f5096b"
+    },
+    "compositions/decide.html": {
+      "hash": "e459cf2263275f427a3780fc52c2bed39e5b881501e1064ac3bfb0af1cd8af14",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\e4\\e459cf2263275f427a3780fc52c2bed39e5b881501e1064ac3bfb0af1cd8af14"
+    },
+    "compositions/evaluate.html": {
+      "hash": "4fcd2b5932b1fccb356a87069fc674b871ac2b5566cf86397625fd3f943a06f9",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\4f\\4fcd2b5932b1fccb356a87069fc674b871ac2b5566cf86397625fd3f943a06f9"
+    },
+    "compositions/finance.html": {
+      "hash": "270d1477018da7e95f16349d829aca4dacb3b69fca2028992eea73020e2cb48e",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\27\\270d1477018da7e95f16349d829aca4dacb3b69fca2028992eea73020e2cb48e"
+    },
+    "compositions/intro.html": {
+      "hash": "1140bda438c4bb3d8aa7fbfaa809a2e6376e949c2b7fb066c3d6cab48706e992",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\1140bda438c4bb3d8aa7fbfaa809a2e6376e949c2b7fb066c3d6cab48706e992"
+    },
+    "compositions/issue.html": {
+      "hash": "8bcda30cdfbbefb96916db0dbedeb95deed55be2113f95af27f152233124e3fa",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\8b\\8bcda30cdfbbefb96916db0dbedeb95deed55be2113f95af27f152233124e3fa"
+    },
+    "compositions/outro.html": {
+      "hash": "113753ebe78e944d75415894193a622dfff21082210a74a593b96146d3633fc9",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\11\\113753ebe78e944d75415894193a622dfff21082210a74a593b96146d3633fc9"
+    },
+    "compositions/receive.html": {
+      "hash": "0738f57c5d5a6e3683ccc16dbc7b698b687c7db6d41b4905b550210f25b0f096",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\07\\0738f57c5d5a6e3683ccc16dbc7b698b687c7db6d41b4905b550210f25b0f096"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "2b30b77dfc515da29046ae0a18910cba86b51404a01bbfe706640455857fac49",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\2b\\2b30b77dfc515da29046ae0a18910cba86b51404a01bbfe706640455857fac49"
+    },
+    "meta.json": {
+      "hash": "ef5ce78ce53cd771485c6fe32b776932596019889878957a86fff4ddf5d69380",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\ef\\ef5ce78ce53cd771485c6fe32b776932596019889878957a86fff4ddf5d69380"
+    },
+    "package.json": {
+      "hash": "13eb396df8ed59f45425c62c02518cf8d8c608e10b8b71f51f6bf96e2e3daced",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\13\\13eb396df8ed59f45425c62c02518cf8d8c608e10b8b71f51f6bf96e2e3daced"
+    },
+    "sfx-events.json": {
+      "hash": "84f9d7bd3830ea11781953076630dcb854a5d858e52a6a176a18ce2418047a89",
+      "content": "C:\\Users\\Dell User\\.cache\\hyperframes\\history\\5b8a27c4-ae0b-4e0e-96c2-514c96edc97a\\blobs\\84\\84f9d7bd3830ea11781953076630dcb854a5d858e52a6a176a18ce2418047a89"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}
