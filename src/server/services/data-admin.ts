@@ -130,6 +130,7 @@ async function clearSubmissions(tx: Tx, files: string[], ids?: string[]): Promis
   await tx.delete(documentChecklist).where(and(eq(documentChecklist.ownerType, "submission"), only(documentChecklist.ownerId)));
   await tx.delete(payments).where(and(eq(payments.ownerType, "submission"), only(payments.ownerId)));
   const gone = await tx.delete(submissions).where(only(submissions.id)).returning({ id: submissions.id });
+  await clearDiscussions(tx, "submission", ids);
   return gone.length;
 }
 
@@ -139,7 +140,22 @@ async function clearOwnUse(tx: Tx, ids?: string[]): Promise<number> {
   await tx.delete(documentChecklist).where(and(eq(documentChecklist.ownerType, "own_use"), only(documentChecklist.ownerId)));
   await tx.delete(payments).where(and(eq(payments.ownerType, "own_use"), only(payments.ownerId)));
   const gone = await tx.delete(ownUseNotifications).where(only(ownUseNotifications.id)).returning({ id: ownUseNotifications.id });
+  await clearDiscussions(tx, "own_use", ids);
   return gone.length;
+}
+
+/** A record's discussion goes with it (docs/PLAN.md §11l): its messages, earlier versions and followers. */
+async function clearDiscussions(tx: Tx, type: "submission" | "own_use", ids?: string[]) {
+  const convs = await tx
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(and(eq(conversations.subjectType, type), ids ? inArray(conversations.subjectId, ids) : undefined));
+  if (!convs.length) return;
+  const cids = convs.map((c) => c.id);
+  await tx.delete(messageEdits).where(inArray(messageEdits.messageId, tx.select({ id: messages.id }).from(messages).where(inArray(messages.conversationId, cids))));
+  await tx.delete(messages).where(inArray(messages.conversationId, cids));
+  await tx.delete(conversationMembers).where(inArray(conversationMembers.conversationId, cids));
+  await tx.delete(conversations).where(inArray(conversations.id, cids));
 }
 
 type RefSeed = {

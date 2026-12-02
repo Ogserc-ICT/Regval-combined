@@ -9,15 +9,17 @@ import { revalidatePath } from "next/cache";
 import { getCurrentActor } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { toResult, type ActionResult } from "@/server/errors";
-import type { MessageItem } from "@/lib/messages";
+import type { MessageItem, SubjectType } from "@/lib/messages";
 import {
   addGroupMembers,
   createGroup,
   deleteMessage,
   editMessage,
+  followDiscussion,
   leaveGroup,
   markConversationRead,
   removeGroupMember,
+  postInDiscussion,
   renameGroup,
   sendMessage,
   setConversationMuted,
@@ -27,6 +29,7 @@ import {
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 100) : []);
 const num = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : 0);
+const subjectType = (v: unknown): SubjectType => (v === "own_use" ? "own_use" : "submission");
 
 export async function startDirectAction(userId: string): Promise<ActionResult<string>> {
   const actor = await getCurrentActor();
@@ -91,4 +94,15 @@ export async function removeGroupMemberAction(conversationId: string, userId: st
 export async function leaveGroupAction(conversationId: string): Promise<ActionResult<void>> {
   const actor = await getCurrentActor();
   return toResult(() => leaveGroup(db, actor, str(conversationId)));
+}
+
+/** Post in a record's discussion (12b), starting it with the first message. */
+export async function postInDiscussionAction(type: SubjectType, id: string, body: string, replyToId: number | null): Promise<ActionResult<MessageItem>> {
+  const actor = await getCurrentActor();
+  return toResult(async () => (await postInDiscussion(db, actor, subjectType(type), str(id), { body: str(body), replyToId: num(replyToId) || null })).message);
+}
+
+export async function followDiscussionAction(type: SubjectType, id: string, on: boolean): Promise<ActionResult<void>> {
+  const actor = await getCurrentActor();
+  return toResult(() => followDiscussion(db, actor, subjectType(type), str(id), on === true));
 }

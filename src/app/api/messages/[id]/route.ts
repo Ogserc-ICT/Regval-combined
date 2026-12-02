@@ -1,5 +1,5 @@
 /**
- * One conversation, for its members (docs/PLAN.md §11l). `?since={rev}`: what changed since then
+ * One conversation, for its members, or a record's discussion for anyone who may read the record (docs/PLAN.md §11l). `?since={rev}`: what changed since then
  * (new, edited and deleted messages, and its people), polled every 2 s while it is open.
  * `?before={message id}`: the page of older messages. Neither counts as activity for idle sign-out.
  */

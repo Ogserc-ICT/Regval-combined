@@ -22,6 +22,8 @@ export default async function ConversationPage({ params }: PageProps<"/messages/
     if (can(actor, "messages:admin")) redirect(`/admin/messages/${id}`);
     notFound();
   }
+  // A record's discussion is read on the record.
+  if (open.conversation.kind === "submission") redirect(open.conversation.href);
   const [list, staff] = await all(db, [() => listConversations(db, actor), () => staffDirectory(db, actor)]);
   return <MessagesShell meId={actor.id} initialList={list} staff={staff} open={open} />;
 }

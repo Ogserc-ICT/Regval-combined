@@ -25,6 +25,10 @@ import { HistoryTab } from "./history-tab";
 import { PaymentsTab } from "./payments-tab";
 import { PrintCard } from "./print-card";
 import { SummaryTab } from "./summary-tab";
+import { DiscussionCard } from "@/components/discussion-card";
+import { discussionHref } from "@/lib/messages";
+import { discussionSummary, loadDiscussion, staffDirectory } from "@/server/services/messages";
+import { DiscussionPanel } from "../../messages/discussion-panel";
 
 export const metadata: Metadata = { title: "Submission" };
 
@@ -35,6 +39,7 @@ const TABS = [
   ["payments", "Payments"],
   ["evaluation", "Evaluation"],
   ["history", "History"],
+  ["discussion", "Discussion"],
 ] as const;
 
 export default async function SubmissionPage({ params, searchParams }: PageProps<"/register/[id]">) {
@@ -55,6 +60,12 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
   }
   const { row, a } = l;
   const files = tab === "documents" ? await listFiles(db, id) : [];
+  const chat = can(actor, "messages:use");
+  const [talk, discussion, staff] = await Promise.all([
+    chat ? discussionSummary(db, actor, "submission", id) : null,
+    chat && tab === "discussion" ? loadDiscussion(db, actor, "submission", id) : null,
+    chat && tab === "discussion" ? staffDirectory(db, actor) : [],
+  ]);
 
   return (
     <>
@@ -90,7 +101,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
       </Notice>
 
       <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-border" aria-label="Sections">
-        {TABS.map(([k, label]) => (
+        {TABS.filter(([k]) => k !== "discussion" || chat).map(([k, label]) => (
           <Link
             key={k}
             href={`/register/${id}?tab=${k}`}
@@ -107,6 +118,7 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
               </span>
             ) : null}
             {k === "summary" && a.flags.length ? <span className="ml-1.5 text-xs text-warn">{a.flags.length}</span> : null}
+            {k === "discussion" && talk?.count ? <span className="ml-1.5 text-xs text-faint">{talk.count}</span> : null}
           </Link>
         ))}
       </nav>
@@ -119,8 +131,10 @@ export default async function SubmissionPage({ params, searchParams }: PageProps
       {tab === "payments" ? <PaymentsTab l={l} actor={actor} /> : null}
       {tab === "evaluation" ? <EvaluationTab l={l} actor={actor} /> : null}
       {tab === "history" ? <HistoryTab l={l} /> : null}
+      {tab === "summary" && talk ? <DiscussionCard summary={talk} href={discussionHref("submission", id)} /> : null}
+      {tab === "discussion" && discussion ? <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} /> : null}
       {tab === "summary" && can(actor, "data:clear") ? (
-        <DeleteEntryCard action={deleteSubmissionAction} id={row.id} ack={row.ackNo} what="Register entry" withIt="its payments, documents checklist, uploaded files, evaluation and deficiency notices" />
+        <DeleteEntryCard action={deleteSubmissionAction} id={row.id} ack={row.ackNo} what="Register entry" withIt="its payments, documents checklist, uploaded files, evaluation, deficiency notices and discussion" />
       ) : null}
     </>
   );

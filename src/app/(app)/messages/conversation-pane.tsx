@@ -1,21 +1,24 @@
 "use client";
 
-import { ArrowLeft, Bell, BellOff, CornerUpLeft, Pencil, SendHorizontal, Settings2, Trash2, X } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, CornerUpLeft, Eye, EyeOff, Pencil, SendHorizontal, Settings2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { cn } from "@/lib/cn";
-import { EDIT_WINDOW_MS, LIST_STALE_EVENT, MESSAGE_MAX, type ConversationView, type MessageChanges, type MessageItem, type MessagesPage, type StaffOption } from "@/lib/messages";
+import { MessageText } from "@/components/message-text";
+import { EDIT_WINDOW_MS, LIST_STALE_EVENT, MESSAGE_MAX, type ConversationView, type MentionItem, type MessageChanges, type MessageItem, type MessagesPage, type StaffOption } from "@/lib/messages";
+import { matchPeople, mentionAtCaret } from "@/lib/message-text";
+import type { ActionResult } from "@/server/errors";
 import { clock, dayLabel, fullStamp, lagosDayKey } from "@/lib/messages-format";
 import { PULSE_NOW_EVENT } from "@/lib/pulse";
 import { OPEN_CONVERSATION_EVENT } from "@/components/shell/unread-messages";
-import { deleteMessageAction, editMessageAction, markConversationReadAction, sendMessageAction, setConversationMutedAction } from "./actions";
+import { deleteMessageAction, editMessageAction, followDiscussionAction, markConversationReadAction, sendMessageAction, setConversationMutedAction } from "./actions";
 import { Avatar } from "./avatar";
 import { GroupSettingsDialog } from "./group-settings";
 
 
 const POLL_MS = 2000;
 
-const failure = (res: { reasons: string[]; fieldErrors: Record<string, string[]> }) =>
+export const failure = (res: { reasons: string[]; fieldErrors: Record<string, string[]> }) =>
   [...res.reasons.filter((r) => !r.startsWith("Please correct")), ...Object.values(res.fieldErrors).flat()].join(" ");
 
 function merge(list: MessageItem[], incoming: MessageItem[]): MessageItem[] {
@@ -28,7 +31,10 @@ function merge(list: MessageItem[], incoming: MessageItem[]): MessageItem[] {
   return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-/** One conversation: polled every 2 s while visible, read as it is seen, written to from the composer. */
+/**
+ * One conversation: polled every 2 s while visible, read as it is seen, written to from the composer.
+ * A record's discussion (12b) uses it too, inside the record's page, with Follow in place of the group settings.
+ */
 export function ConversationPane({ meId, initial, staff }: { meId: string; initial: MessagesPage; staff: StaffOption[] }) {
   const id = initial.conversation.id;
   const [conv, setConv] = useState<ConversationView>(initial.conversation);
@@ -147,6 +153,22 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
     });
   }
 
+  const discussion = conv.kind === "submission";
+  const following = conv.me.member && !conv.me.left;
+  const [followPending, startFollow] = useTransition();
+  function toggleFollow() {
+    const subject = conv.subject;
+    if (!subject) return;
+    startFollow(async () => {
+      const res = await followDiscussionAction(subject.type, subject.id, !following);
+      if (!res.ok) setError(failure(res));
+      else {
+        await poll();
+        window.dispatchEvent(new Event(PULSE_NOW_EVENT));
+      }
+    });
+  }
+
   async function remove(m: MessageItem) {
     if (!window.confirm("Delete this message? Everyone in the conversation will see “Message deleted”.")) return;
     const res = await deleteMessageAction(m.id);
@@ -156,7 +178,10 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
 
   const others = conv.members.filter((m) => m.userId !== meId);
   const isGroup = conv.kind === "group";
-  const subtitle = isGroup
+  const followers = conv.members.filter((m) => !m.left).length;
+  const subtitle = discussion
+    ? `${following ? "You follow this discussion" : "You do not follow this discussion"} · ${followers} ${followers === 1 ? "person follows" : "people follow"} it`
+    : isGroup
     ? `${conv.members.filter((m) => !m.left).length} people: ${conv.members.filter((m) => !m.left).map((m) => (m.userId === meId ? "you" : m.name)).join(", ")}`
     : others[0] && !others[0].active
       ? "Account not active"
@@ -164,7 +189,7 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
 
   // "Seen" under my latest message: in a direct chat, by the other person; in a group, by whom.
   const myLast = [...items].reverse().find((m) => m.senderId === meId && m.kind === "text" && !m.deleted);
-  const seenBy = myLast ? others.filter((o) => !o.left && o.lastReadMessageId >= myLast.id).map((o) => o.name.split(" ")[0]) : [];
+  const seenBy = myLast && !discussion ? others.filter((o) => !o.left && o.lastReadMessageId >= myLast.id).map((o) => o.name.split(" ")[0]) : [];
 
   const nameColour = useMemo(() => {
     const palette = ["text-accent", "text-info", "text-warn", "text-danger"];
@@ -173,18 +198,29 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
     return map;
   }, [conv.members]);
 
+  // Who can be @mentioned: in a discussion, any active member of staff; elsewhere, the people in the conversation.
+  const mentionable = useMemo<MentionItem[]>(
+    () => (discussion
+        ? staff.map((p) => ({ id: p.id, name: p.name }))
+        : conv.members.filter((m) => m.userId !== meId && !m.left && m.active).map((m) => ({ id: m.userId, name: m.name }))),
+    [discussion, staff, conv.members, meId],
+  );
+
   return (
     <>
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border px-3 py-2.5 sm:px-4">
-        <Link href="/messages" className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-hover md:hidden" aria-label="Back to conversations">
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <Avatar name={conv.displayTitle} group={isGroup} />
+        {discussion ? null : (
+          <Link href="/messages" className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-hover md:hidden" aria-label="Back to conversations">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        )}
+        <Avatar name={conv.displayTitle} group={isGroup} discussion={discussion} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">{conv.displayTitle}</h2>
+          <h2 className="truncate text-sm font-semibold">{discussion ? "Discussion" : conv.displayTitle}</h2>
           <p className="truncate text-xs text-faint">{subtitle}</p>
         </div>
+        {discussion && conv.subject ? <FollowButton following={following} pending={followPending} onClick={toggleFollow} /> : null}
         {conv.me.member && !conv.me.left ? (
           <button
             type="button"
@@ -215,7 +251,7 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
             </button>
           </div>
         ) : null}
-        {items.length === 0 ? <p className="py-10 text-center text-sm text-faint">No messages yet. Say hello.</p> : null}
+        {items.length === 0 ? <p className="py-10 text-center text-sm text-faint">{discussion ? "No messages yet. Anyone who can open this record can read and post here." : "No messages yet. Say hello."}</p> : null}
         {items.map((m, i) => {
           const prev = items[i - 1];
           const newDay = !prev || lagosDayKey(prev.createdAt) !== lagosDayKey(m.createdAt);
@@ -246,7 +282,8 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
                 <Bubble
                   m={m}
                   mine={mine}
-                  showName={isGroup && !mine && firstOfRun}
+                  meId={meId}
+                  showName={(isGroup || discussion) && !mine && firstOfRun}
                   nameClass={nameColour.get(m.senderId)}
                   spaced={firstOfRun}
                   canAct={!conv.readOnly}
@@ -277,7 +314,9 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
         <p className="border-t border-border bg-bg-subtle px-4 py-3 text-center text-xs text-muted">{conv.readOnlyReason}</p>
       ) : (
         <Composer
-          conversationId={id}
+          onSend={(text, replyToId) => sendMessageAction(id, text, replyToId)}
+          mentionable={mentionable}
+          hint={discussion ? "Write to everyone on this record. Type @ to mention someone." : undefined}
           replyTo={replyTo}
           onCancelReply={() => setReplyTo(null)}
           onSent={(m) => {
@@ -297,8 +336,28 @@ export function ConversationPane({ meId, initial, staff }: { meId: string; initi
   );
 }
 
+export function FollowButton({ following, pending, onClick }: { following: boolean; pending: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={pending}
+      aria-pressed={following}
+      title={following ? "You are told about new messages here. Click to stop." : "Be told about new messages here: unread count, sound and pop-up"}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium disabled:opacity-50",
+        following ? "border-border text-muted hover:bg-surface-hover hover:text-text" : "border-accent/50 bg-accent-soft text-accent hover:bg-accent/20",
+      )}
+    >
+      {following ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+      {following ? "Unfollow" : "Follow"}
+    </button>
+  );
+}
+
 function Bubble({
   m,
+  meId,
   mine,
   showName,
   nameClass,
@@ -310,6 +369,7 @@ function Bubble({
   onDelete,
 }: {
   m: MessageItem;
+  meId: string;
   mine: boolean;
   showName: boolean;
   nameClass?: string;
@@ -340,7 +400,7 @@ function Bubble({
           {m.deleted ? (
             <p className="italic">Message deleted{m.deletedByName && m.deletedByName !== m.senderName ? ` by ${m.deletedByName}` : ""}</p>
           ) : (
-            <p className="whitespace-pre-wrap wrap-break-word">{m.body}</p>
+            <MessageText body={m.body ?? ""} links={m.links} mentions={m.mentions} meId={meId} onAccent={mine} />
           )}
           <p className={cn("mt-0.5 text-right text-[10px] tabular", mine && !m.deleted ? "text-accent-text/70" : "text-faint")} title={fullStamp(m.createdAt)}>
             {m.editedAt && !m.deleted ? <span title={`Edited ${fullStamp(m.editedAt)}`}>edited · </span> : null}
@@ -386,20 +446,29 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement | null>, value: st
   }, [ref, value]);
 }
 
-function Composer({
-  conversationId,
+/** The message box: Enter sends, Shift+Enter is a new line, "@" offers people to mention. */
+export function Composer({
+  onSend,
+  mentionable,
+  hint,
   replyTo,
   onCancelReply,
   onSent,
   onError,
 }: {
-  conversationId: string;
+  onSend: (text: string, replyToId: number | null) => Promise<ActionResult<MessageItem>>;
+  mentionable: MentionItem[];
+  hint?: string;
   replyTo: MessageItem | null;
   onCancelReply: () => void;
   onSent: (m: MessageItem) => void;
   onError: (e: string) => void;
 }) {
   const [body, setBody] = useState("");
+  const [caret, setCaret] = useState(0);
+  // The highlighted person, for the query it was chosen in (a new query starts at the top).
+  const [picked, setPicked] = useState<{ query: string; i: number }>({ query: "", i: 0 });
+  const [dismissedAt, setDismissedAt] = useState<number | null>(null);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLTextAreaElement>(null);
   useAutoGrow(ref, body);
@@ -408,16 +477,43 @@ function Composer({
     if (replyTo) ref.current?.focus();
   }, [replyTo]);
 
+  // The @mention being typed, and who matches it.
+  const at = mentionable.length ? mentionAtCaret(body, caret) : null;
+  const choices = at && at.start !== dismissedAt ? matchPeople(mentionable, at.query) : [];
+  const picking = choices.length > 0;
+  const query = at?.query ?? "";
+  const pick = picked.query === query ? picked.i : 0;
+  const setPick = (f: number | ((i: number) => number)) => setPicked({ query, i: typeof f === "function" ? f(pick) : f });
+
+  function choose(p: MentionItem) {
+    if (!at) return;
+    const before = body.slice(0, at.start);
+    const after = body.slice(caret).replace(/^ /, "");
+    const insert = `@${p.name} `;
+    const pos = before.length + insert.length;
+    setBody(before + insert + after);
+    setCaret(pos);
+    requestAnimationFrame(() => {
+      const el = ref.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(pos, pos);
+      }
+    });
+  }
+
   function send() {
     const text = body;
     if (!text.trim() || pending) return;
     start(async () => {
-      const res = await sendMessageAction(conversationId, text, replyTo?.id ?? null);
+      const res = await onSend(text, replyTo?.id ?? null);
       if (!res.ok) {
         onError(failure(res));
         return;
       }
       setBody("");
+      setCaret(0);
+      setDismissedAt(null);
       onSent(res.data);
       ref.current?.focus();
     });
@@ -445,23 +541,66 @@ function Composer({
           </button>
         </div>
       ) : null}
-      <div className="flex items-end gap-2">
+      <div className="relative flex items-end gap-2">
+        {picking ? (
+          <ul role="listbox" aria-label="People to mention" className="absolute bottom-full left-0 z-20 mb-1.5 w-72 max-w-full overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-card">
+            {choices.map((p, i) => (
+              <li key={p.id} role="option" aria-selected={i === pick}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    choose(p);
+                  }}
+                  onMouseEnter={() => setPick(i)}
+                  className={cn("flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm", i === pick ? "bg-accent-soft text-text" : "text-muted")}
+                >
+                  <Avatar name={p.name} size="sm" />
+                  <span className="truncate">{p.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <textarea
           ref={ref}
           name="body"
           rows={1}
           value={body}
           maxLength={MESSAGE_MAX}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setCaret(e.target.selectionStart);
+            if (dismissedAt !== null && !e.target.value.includes("@")) setDismissedAt(null);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onKeyDown={(e) => {
+            if (picking) {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setPick((i) => (i + (e.key === "ArrowDown" ? 1 : choices.length - 1)) % choices.length);
+                return;
+              }
+              if ((e.key === "Enter" || e.key === "Tab") && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                choose(choices[Math.min(pick, choices.length - 1)]);
+                return;
+              }
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setDismissedAt(at?.start ?? null);
+                return;
+              }
+            }
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               send();
             }
             if (e.key === "Escape" && replyTo) onCancelReply();
           }}
-          placeholder="Write a message. Enter sends, Shift+Enter for a new line."
+          placeholder={hint ?? "Write a message. Enter sends, Shift+Enter for a new line, @ to mention."}
           aria-label="Message"
+          aria-autocomplete="list"
           className="max-h-50 min-h-10 flex-1 resize-none rounded-xl border border-border bg-bg-subtle px-3 py-2 text-sm placeholder:text-faint focus:border-focus focus:outline-none"
         />
         <button

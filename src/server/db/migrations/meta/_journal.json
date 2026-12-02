@@ -148,6 +148,13 @@
       "when": 1796123799619,
       "tag": "0020_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796139733562,
+      "tag": "0021_discussions_mentions",
+      "breakpoints": true
     }
   ]
 }

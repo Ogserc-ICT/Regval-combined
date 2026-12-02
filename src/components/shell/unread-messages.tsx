@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { away, chime, claimAlert, popUp, unlockAudio } from "@/lib/alerts";
 import { cn } from "@/lib/cn";
-import { conversationHref } from "@/lib/messages";
 import { PULSE_EVENT, type Pulse } from "@/lib/pulse";
 
 const ALERTED_KEY = "ogserc:last-message-alerted";
@@ -57,7 +56,7 @@ export function UnreadMessagesProvider({ initial, sound, children }: { initial: 
       const looking = !away() && openConversation === n.conversationId;
       if (looking || !claimAlert(ALERTED_KEY, String(n.id))) return;
       if (soundRef.current) chime("message");
-      if (away()) popUp(n.title, n.preview || "New message", `msg-${n.id}`, () => router.push(conversationHref(n.conversationId)));
+      if (away()) popUp(n.title, n.preview || "New message", `msg-${n.id}`, () => router.push(n.href));
     };
     window.addEventListener(PULSE_EVENT, onPulse);
     return () => {

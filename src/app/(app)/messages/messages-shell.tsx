@@ -4,7 +4,7 @@ import { BellOff, MessageSquarePlus, Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { conversationHref, LIST_STALE_EVENT, type ConversationSummary, type MessagesPage, type StaffOption } from "@/lib/messages";
+import { LIST_STALE_EVENT, type ConversationSummary, type MessagesPage, type StaffOption } from "@/lib/messages";
 import { listStamp } from "@/lib/messages-format";
 import { Avatar } from "./avatar";
 import { PULSE_EVENT, type Pulse } from "@/lib/pulse";
@@ -109,14 +109,14 @@ export function MessagesShell({
             shown.map((c) => (
               <li key={c.id}>
                 <Link
-                  href={conversationHref(c.id)}
+                  href={c.href}
                   aria-current={c.id === openId ? "page" : undefined}
                   className={cn(
                     "flex gap-3 border-b border-border/50 px-3 py-3 transition-colors",
                     c.id === openId ? "bg-accent-soft" : "hover:bg-surface-hover",
                   )}
                 >
-                  <Avatar name={c.displayTitle} group={c.kind === "group"} />
+                  <Avatar name={c.displayTitle} group={c.kind === "group"} discussion={c.kind === "submission"} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
                       <span className={cn("flex-1 truncate text-sm", c.unread ? "font-semibold text-text" : "font-medium text-text")}>{c.displayTitle}</span>
@@ -153,7 +153,7 @@ export function MessagesShell({
               <MessageSquarePlus className="h-5 w-5" />
             </span>
             <p className="text-sm font-medium">Choose a conversation, or start a new one</p>
-            <p className="max-w-sm text-xs text-muted">Message one colleague, or start a group. Everyone on the staff list can be messaged.</p>
+            <p className="max-w-sm text-xs text-muted">Message one colleague, or start a group. Everyone on the staff list can be messaged. Discussions you follow on Register entries and own-use notifications are listed here too.</p>
             <button
               type="button"
               onClick={() => setDialog(true)}
@@ -173,6 +173,6 @@ export function MessagesShell({
 function lastLine(c: ConversationSummary): string {
   if (!c.last) return c.kind === "group" ? c.others.join(", ") : "No messages yet";
   if (c.last.kind === "system") return c.last.body ?? "";
-  const who = c.last.mine ? "You: " : c.kind === "group" ? `${c.last.senderName.split(" ")[0]}: ` : "";
+  const who = c.last.mine ? "You: " : c.kind !== "direct" ? `${c.last.senderName.split(" ")[0]}: ` : "";
   return who + (c.last.body === null ? "Message deleted" : c.last.body.replace(/\s+/g, " "));
 }

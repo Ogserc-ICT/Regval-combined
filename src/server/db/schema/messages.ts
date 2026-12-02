@@ -6,13 +6,17 @@
  * asks only for what changed since the `rev` it last saw.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, check, index, pgSequence, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, index, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 
 export const messageRevSeq = pgSequence("message_rev_seq", { startWith: 1, increment: 1 });
 
 export const CONVERSATION_KINDS = ["direct", "group", "submission"] as const;
 export type ConversationKind = (typeof CONVERSATION_KINDS)[number];
+
+/** What a discussion (kind "submission") is about: a Register entry or an own-use notification (12b). */
+export const SUBJECT_TYPES = ["submission", "own_use"] as const;
+export type SubjectType = (typeof SUBJECT_TYPES)[number];
 
 export const conversations = pgTable(
   "conversations",
@@ -23,6 +27,9 @@ export const conversations = pgTable(
     title: text("title"),
     /** Direct chats only: the two people's ids, sorted and joined by ":", so a pair has one chat. */
     directKey: text("direct_key").unique(),
+    /** Discussions only: the record it belongs to (no foreign key: two tables). One discussion per record. */
+    subjectType: text("subject_type").$type<SubjectType>(),
+    subjectId: uuid("subject_id"),
     createdBy: uuid("created_by").references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true }),
@@ -30,6 +37,9 @@ export const conversations = pgTable(
   (t) => [
     check("conversations_kind_check", sql`${t.kind} in ('direct', 'group', 'submission')`),
     check("conversations_direct_key_check", sql`(${t.kind} = 'direct') = (${t.directKey} is not null)`),
+    check("conversations_subject_check", sql`(${t.kind} = 'submission') = (${t.subjectType} is not null and ${t.subjectId} is not null)`),
+    check("conversations_subject_type_check", sql`${t.subjectType} is null or ${t.subjectType} in ('submission', 'own_use')`),
+    uniqueIndex("conversations_subject_uq").on(t.subjectType, t.subjectId),
     index("conversations_last_message_idx").on(t.lastMessageAt),
   ],
 );
@@ -74,6 +84,8 @@ export const messages = pgTable(
       .references(() => users.id),
     body: text("body").notNull(),
     replyToId: bigint("reply_to_id", { mode: "number" }),
+    /** People @mentioned (12b); each is notified once, when first mentioned. */
+    mentions: uuid("mentions").array().notNull().default(sql`'{}'::uuid[]`),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     editedAt: timestamp("edited_at", { withTimezone: true }),
     /** Deleting hides a message; its text stays in the database. */

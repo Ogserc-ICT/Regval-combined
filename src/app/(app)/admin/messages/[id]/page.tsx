@@ -6,6 +6,7 @@ import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { lagosDateTime } from "@/domain/dates";
 import { cn } from "@/lib/cn";
 import { dayLabel, lagosDayKey } from "@/lib/messages-format";
+import { MessageText } from "@/components/message-text";
 import { requirePermission } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { ServiceError } from "@/server/errors";
@@ -41,7 +42,20 @@ export default async function AdminConversationPage({ params, searchParams }: Pa
             <Link href="/admin/messages" className="text-info hover:underline">
               ← All conversations
             </Link>
-            {c.me.member ? null : " · You are not in this conversation; reading it is recorded in the audit log."}
+            {c.kind === "submission" ? (
+              <>
+                {" · "}
+                {c.subject ? (
+                  <Link href={c.subject.href} className="text-info hover:underline">
+                    Open the record
+                  </Link>
+                ) : (
+                  "The record was deleted"
+                )}
+              </>
+            ) : c.me.member ? null : (
+              " · You are not in this conversation; reading it is recorded in the audit log."
+            )}
           </>
         }
         actions={c.kind === "group" ? <AdminGroupButton meId={actor.id} conversation={c} staff={staff} /> : null}
@@ -95,7 +109,11 @@ export default async function AdminConversationPage({ params, searchParams }: Pa
                             Replying to {m.replyTo.senderName}: {m.replyTo.body ?? "a deleted message"}
                           </p>
                         ) : null}
-                        <p className={cn("mt-1 whitespace-pre-wrap wrap-break-word text-sm", m.deleted && "text-muted line-through decoration-danger/40")}>{m.deleted ? m.deletedBody : m.body}</p>
+                        {m.deleted ? (
+                          <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm text-muted line-through decoration-danger/40">{m.deletedBody}</p>
+                        ) : (
+                          <MessageText body={m.body ?? ""} links={m.links} mentions={m.mentions} className="mt-1 text-sm" />
+                        )}
                         {m.deleted && m.deletedReason ? <p className="mt-1 text-xs text-danger">Reason: {m.deletedReason}</p> : null}
                         {m.earlierVersions?.length ? (
                           <details className="mt-1 text-xs text-muted">

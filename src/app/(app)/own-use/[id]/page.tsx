@@ -25,6 +25,8 @@ import { getSettings } from "@/server/services/settings";
 import { deleteOwnUseAction } from "../../admin/data/actions";
 import { ownUseDocumentAction, ownUseFlagAction, registerOwnUseAction, saveDraftOwnUseAction } from "../actions";
 import { OwnUseForm } from "../own-use-form";
+import { loadDiscussion, staffDirectory } from "@/server/services/messages";
+import { DiscussionPanel } from "../../messages/discussion-panel";
 
 export const metadata: Metadata = { title: "Own-use notification" };
 
@@ -72,7 +74,13 @@ export default async function OwnUseDetailPage({ params, searchParams }: PagePro
       </>
     );
   }
-  const [channels, purposes] = await Promise.all([listValues(db, "payment_channel"), listValues(db, "payment_purpose")]);
+  const chat = can(actor, "messages:use");
+  const [channels, purposes, discussion, staff] = await Promise.all([
+    listValues(db, "payment_channel"),
+    listValues(db, "payment_purpose"),
+    chat ? loadDiscussion(db, actor, "own_use", id) : null,
+    chat ? staffDirectory(db, actor) : [],
+  ]);
   const canDocs = can(actor, "documents:update") && !row.registrationNo;
 
   return (
@@ -216,8 +224,13 @@ export default async function OwnUseDetailPage({ params, searchParams }: PagePro
           </CardBody>
         ) : null}
       </Card>
+      {discussion ? (
+        <div className="mt-6">
+          <DiscussionPanel meId={actor.id} discussion={discussion} staff={staff} />
+        </div>
+      ) : null}
       {can(actor, "data:clear") ? (
-        <DeleteEntryCard action={deleteOwnUseAction} id={row.id} ack={row.ackNo} what="own-use notification" withIt="its generator units, payments and documents checklist" />
+        <DeleteEntryCard action={deleteOwnUseAction} id={row.id} ack={row.ackNo} what="own-use notification" withIt="its generator units, payments, documents checklist and discussion" />
       ) : null}
     </>
   );
