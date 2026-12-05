@@ -45,6 +45,8 @@ export const settingsSchema = z.object({
   ackPrefix: z.string().regex(/^[A-Z0-9]+(?:[/-][A-Z0-9]+)*$/, "Capital letters and digits, parts separated by / or -").max(40),
   letterAddress: z.string().min(1).max(300),
   letterEmail: z.email("Enter an email address").max(200),
+  // Email (Phase 13)
+  emailFrom: z.email("Enter an email address").max(200),
   // Security (Phase 8c)
   idleMinutes: z.number().int().min(1).max(240),
 });
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ackPrefix: "OGSERC/ACK",
   letterAddress: "5th & 6th Floors, OPIC Building, Oke-Ilewo, Abeokuta",
   letterEmail: "registration@ogserc.org.ng",
+  emailFrom: "registration@ogserc.org.ng",
   idleMinutes: 4,
 };
 
@@ -89,7 +92,7 @@ export type SettingKind = "date" | "boolean" | "days" | "number" | "yn" | "choic
 
 export type SettingMeta = {
   label: string;
-  group: "Order parameters" | "Policy settings" | "Receipt and letters" | "Security";
+  group: "Order parameters" | "Policy settings" | "Receipt and letters" | "Email" | "Security";
   kind: SettingKind;
   note: string;
   source: string;
@@ -127,6 +130,13 @@ export const SETTING_META: Record<SettingKey, SettingMeta> = {
   ackPrefix: { label: "ACK number prefix", group: "Receipt and letters", kind: "text", note: "ACK numbers read <prefix>/<year>/<serial>, e.g. OGSERC/ACK/2026/00001. The separate registry app also issues OGSERC/ACK numbers: see QUESTIONS.md Q25.", source: "Phase 9 (was fixed in the combined workbook)" },
   letterAddress: { label: "Commission address on letters", group: "Receipt and letters", kind: "text", note: "Printed under the Commission's name on the acknowledgement letter, deficiency notice and certificate.", source: "Acknowledgement Slip B4" },
   letterEmail: { label: "Commission email on letters", group: "Receipt and letters", kind: "text", note: "Printed in the letterhead of the acknowledgement letter, deficiency notice and EVAL-01 (Q28a: ogserc.org.ng).", source: "Phase 10 templates" },
+  emailFrom: {
+    label: "Sending mailbox",
+    group: "Email",
+    kind: "text",
+    note: "The Microsoft 365 mailbox the app sends documents from; a copy of each email is saved in its Sent Items and replies arrive there. The app must be allowed to send as it (docs/GO-LIVE.md §6). Set under Admin › Email.",
+    source: "Phase 13 (Q34)",
+  },
   idleMinutes: {
     label: "Sign out after inactivity (minutes)",
     group: "Security",

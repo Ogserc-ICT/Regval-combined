@@ -22,6 +22,7 @@ import {
   counters,
   dailyReviewRuns,
   deficiencyNotices,
+  emailMessages,
   documentChecklist,
   evaluationAnswers,
   evaluations,
@@ -50,7 +51,7 @@ import { blobStore, type FileStore } from "../blob";
 
 /** What can be cleared. `recommended` groups are ticked by default (a factory reset of the entries). */
 export const CLEAR_GROUPS = {
-  register: { label: "Register entries", detail: "Every submission with its payments, documents checklist, uploaded files, evaluation and deficiency notices", recommended: true, setup: false },
+  register: { label: "Register entries", detail: "Every submission with its payments, documents checklist, uploaded files, evaluation, deficiency notices and the emails sent about it", recommended: true, setup: false },
   ownUse: { label: "Own-use notifications", detail: "Every notification with its generator units, payments and documents checklist", recommended: true, setup: false },
   handover: { label: "Payment handover batches", detail: "Every batch prepared for the Revenue Registry. Cleared only together with Register entries and Own-use notifications, so no payment is handed over twice", recommended: true, setup: false },
   notifications: { label: "Notifications", detail: "Everyone's bell notifications", recommended: true, setup: false },
@@ -124,6 +125,8 @@ async function clearSubmissions(tx: Tx, files: string[], ids?: string[], message
   const only = <T>(col: T) => (ids ? inArray(col as never, ids) : undefined);
   const kept = await tx.delete(submissionFiles).where(only(submissionFiles.submissionId)).returning({ path: submissionFiles.blobPath, removedAt: submissionFiles.removedAt });
   files.push(...kept.filter((f) => !f.removedAt).map((f) => f.path));
+  const mailed = await tx.delete(emailMessages).where(ids ? inArray(emailMessages.submissionId, ids) : sql`${emailMessages.submissionId} is not null`).returning({ path: emailMessages.attachmentPath });
+  files.push(...mailed.map((m) => m.path).filter((p): p is string => !!p));
   await tx.delete(deficiencyNotices).where(only(deficiencyNotices.submissionId));
   await tx.delete(evaluationAnswers).where(only(evaluationAnswers.submissionId));
   await tx.delete(evaluations).where(only(evaluations.submissionId));

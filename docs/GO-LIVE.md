@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Phase 6, updated for Phase 9 (10 Nov 2026): the Registry left this app, so there is no workbook import, no email and no unit addresses to set up.
+Phase 6, updated for Phase 9 (10 Nov 2026): the Registry left this app, so there is no workbook import and no unit addresses to set up. Updated for Phase 13 (2 Dec 2026): documents are emailed through Microsoft 365, set up once in §6.
 
 For Kamiye (ICT). Every step is in the Vercel or Neon dashboard or in the app; nothing needs the Vercel CLI. **Admin › Go-live checks** in the app checks most of this live and says what is still to do.
 
@@ -27,7 +27,7 @@ Project › Settings › Environment Variables, **Production**:
 | `CRON_SECRET` | Set (done in Phase 4) |
 File storage (14 Nov 2026) for the filed forms and scans uploaded on a submission's Documents tab uses the Blob store already connected to the project (Project › Storage). Don't create a second one: Vercel refuses while `BLOB_STORE_ID` is in use. Open the store and check its access is **Private** and that it is connected to Production and Preview; then redeploy. The app works with either connection Vercel makes: `BLOB_STORE_ID` with OIDC (newer) or `BLOB_READ_WRITE_TOKEN` (older). Admin › Go-live then shows **File storage** as Ready. If the existing store is **Public**, files must not go there: disconnect it, then create a private one.
 
-`EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` are no longer used (Phase 9) and can be removed.
+`EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` are no longer used (Phase 9) and can be removed. Email now goes through Microsoft 365: its variables are in §6.
 
 Do **not** set `SEED_EXAMPLES` or `APP_TODAY` for Production. The code refuses both there anyway [G13].
 
@@ -57,3 +57,50 @@ There is nothing to import: the workbook holds no real registration records.
 - **Tests:** the GitHub Actions workflow runs typecheck, lint, unit and integration tests on every push; keep it green.
 - **Go-live checks:** revisit Admin › Go-live checks until every row says Ready.
 - **Post-approval checks (from 1 Dec 2026):** registrations approved before then show 9.3–9.7 as Pending, because the checks used to lock on approval. For each one, the assigned evaluator or supervisor opens the Evaluation tab and records them (Save post-approval actions) so the file shows as closed. Nothing to set up: no migration or setting.
+
+## 6. Email through Microsoft 365 (Phase 13)
+
+The app emails documents from the Commission's own mailbox (`registration@ogserc.org.ng` unless changed under Admin › Email). It uses Microsoft Graph with an app registration that may **only send, and only as that one mailbox**: it cannot read any mail, and cannot send as anyone else. A copy of every email lands in the mailbox's **Sent Items**; replies and bounces arrive there as normal mail. No DNS changes are needed: the mail leaves from Microsoft 365 itself.
+
+**For the Microsoft 365 tenant admin (once, about 20 minutes).** Needs a Global Administrator (or Application Administrator plus Exchange Administrator).
+
+1. **The mailbox.** `registration@ogserc.org.ng` is a normal licensed user mailbox (decided 2 Dec 2026, Q34); it stays as it is. A shared mailbox would work the same. Staff who should see the Sent Items and replies either sign in to it or get Full Access (Exchange admin centre › Recipients › Mailboxes › the mailbox › Delegation › Read and manage).
+2. **Register the app.** Microsoft Entra admin centre › Identity › Applications › App registrations › New registration. Name *OGSERC Registration app*, accounts in this organisational directory only, no redirect URI. Note the **Application (client) ID** and the **Directory (tenant) ID** from its Overview.
+3. **Client secret.** The app › Certificates & secrets › New client secret, description *Vercel*, expiry 24 months. Copy the **Value** at once (it is shown only once) and note the **expiry date**.
+4. **No Graph permission in Entra.** Leave API permissions without *Mail.Send*. Granting it there would let the app send as *every* mailbox in the tenant. Permission is given in Exchange instead (step 5), limited to one mailbox. If *Mail.Send* (Application) was added, remove it and revoke its admin consent.
+5. **Allow it to send as the one mailbox (Exchange Online PowerShell).** Find the app's **Object ID** under Entra › Enterprise applications › *OGSERC Registration app* (the enterprise application's Object ID, not the app registration's). Then:
+
+   ```powershell
+   Install-Module ExchangeOnlineManagement   # once per computer
+   Connect-ExchangeOnline
+
+   $appId = "<Application (client) ID>"
+   New-ServicePrincipal -AppId $appId -ObjectId "<Enterprise application Object ID>" -DisplayName "OGSERC Registration app"
+   New-ManagementScope -Name "OGSERC Registration app mailbox" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'registration@ogserc.org.ng'"
+   New-ManagementRoleAssignment -App $appId -Role "Application Mail.Send" -CustomResourceScope "OGSERC Registration app mailbox"
+
+   # Check: InScope should be True for the mailbox, and False for any other.
+   Test-ServicePrincipalAuthorization -Identity $appId -Resource registration@ogserc.org.ng
+   ```
+
+   If `New-ManagementScope` says the command "isn't currently allowed in your organization", run `Enable-OrganizationCustomization` once (it can take up to an hour to apply), then run `New-ManagementScope` and `New-ManagementRoleAssignment` again; do not repeat `New-ServicePrincipal` once it has succeeded. (Seen 4 Dec 2026 on the ogserc.org.ng tenant.)
+
+   If `New-ManagementRoleAssignment` then says "You don't have access to create … the Application Mail.Send … management role assignment. You must be assigned a delegating role assignment", wait 15–30 minutes, `Disconnect-ExchangeOnline -Confirm:$false`, `Connect-ExchangeOnline` and retry. If it still fails, check `Get-ManagementRoleAssignment -Role "Application Mail.Send" -Delegating $true`; if Organization Management is not listed, run `New-ManagementRoleAssignment -Role "Application Mail.Send" -SecurityGroup "Organization Management" -Delegating`, reconnect and retry. The signed-in account must be a Global Administrator or Exchange Administrator. Do not create the management scope again once it exists.
+
+   It can take up to two hours before Microsoft 365 honours a new assignment. Until then a test email fails with "does not allow the app to send as …".
+6. **Send the four values to Kamiye** (by a safe route, not plain email): tenant ID, client ID, client secret value, secret expiry date.
+
+**In Vercel (Kamiye).** Project › Settings › Environment Variables, **Production** only:
+
+| Name | Value |
+| --- | --- |
+| `MS_TENANT_ID` | Directory (tenant) ID |
+| `MS_CLIENT_ID` | Application (client) ID |
+| `MS_CLIENT_SECRET` | The client secret's Value (mark it Sensitive) |
+| `MS_CLIENT_SECRET_EXPIRES` | The secret's expiry, `YYYY-MM-DD`; the app warns 30 days before |
+
+Do not set `EMAIL_TRANSPORT` on Production: production sends through Microsoft 365 by default, and every other deployment only logs emails, so a preview never emails an operator. To try real sending on a preview, set `EMAIL_TRANSPORT=graph`, the four `MS_*` values and `EMAIL_REDIRECT_TO=<your own address>` for **Preview**: every email then goes only to that address, with the real recipients written at the top. `EMAIL_REDIRECT_TO` is ignored on Production.
+
+Redeploy, then in the app (as an admin): **Admin › Email › Send a test email to me**. It should arrive from `registration@ogserc.org.ng` within a minute, with a copy in that mailbox's Sent Items. Admin › Go-live checks then shows **Email (Microsoft 365)** as Ready.
+
+**Every two years:** before `MS_CLIENT_SECRET_EXPIRES`, the tenant admin creates a new secret (step 3); update `MS_CLIENT_SECRET` and `MS_CLIENT_SECRET_EXPIRES`, redeploy, send a test email, then delete the old secret in Entra. Admin › Email and Go-live warn from 30 days before. After expiry, emails fail with "client secret has expired" and nothing else in the app is affected.

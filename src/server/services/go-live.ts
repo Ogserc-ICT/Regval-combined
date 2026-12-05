@@ -12,6 +12,7 @@ import { verifyAuditChain } from "../audit";
 import { all, type Db } from "../db/connect";
 import { dailyReviewRuns, holidays, signatories, userRoles, users } from "../db/schema";
 import { lagosToday } from "../time";
+import { emailSetup } from "./email";
 import { getSettings } from "./settings";
 
 export type Check = { area: string; label: string; state: "ok" | "warn" | "fail" | "info"; detail: string; href?: string };
@@ -107,6 +108,36 @@ export async function goLiveChecks(db: Db, env: NodeJS.ProcessEnv = process.env)
       env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID
         ? `Vercel Blob is connected (${env.BLOB_READ_WRITE_TOKEN ? "read-write token" : "store ID with OIDC"}): staff can upload the filed form and scans on a submission's Documents tab. The store must have private access.`
         : "No Blob store is connected (BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID): connect a private Blob store to the project (Vercel › Storage) so staff can upload the filed form. Everything else works without it.",
+  });
+  const mail = await emailSetup(db, env);
+  const exp = mail.expiry;
+  const testedNow = mail.lastTestOk && mail.lastTestOk.fromAddress === mail.from;
+  add({
+    area: "Platform",
+    label: "Email (Microsoft 365)",
+    state:
+      mail.transport === "log"
+        ? production
+          ? "fail"
+          : "info"
+        : mail.ready && (exp.state === "expired" || exp.state === "invalid")
+          ? "fail"
+          : !mail.ready || exp.state === "soon" || exp.state === "unknown" || !testedNow
+            ? "warn"
+            : "ok",
+    detail:
+      mail.transport === "log"
+        ? production
+          ? "EMAIL_TRANSPORT is log on production: documents would not really be emailed. Remove EMAIL_TRANSPORT (or set it to graph)."
+          : "This deployment logs emails and sends none (not production)."
+        : !mail.ready
+          ? `${mail.notReady ?? "Not set up."} Until then documents cannot be emailed; everything else works.`
+          : [
+              `Sends as ${mail.from}.`,
+              exp.state === "expired" ? `The client secret expired on ${exp.on}: create a new one and update MS_CLIENT_SECRET.` : exp.state === "invalid" ? "MS_CLIENT_SECRET_EXPIRES is not a date (YYYY-MM-DD)." : exp.state === "soon" ? `The client secret expires on ${exp.on} (${exp.days} days): renew it.` : exp.state === "unknown" ? "Set MS_CLIENT_SECRET_EXPIRES so the app warns before the secret expires." : `Secret valid to ${exp.on}.`,
+              testedNow ? `Last good test email ${mail.lastTestOk!.sentAt?.toISOString().slice(0, 10)}.` : "Send a test email from Admin › Email.",
+            ].join(" "),
+    href: "/admin/email",
   });
   add({ area: "Platform", label: "Cron secret", state: env.CRON_SECRET && env.CRON_SECRET !== "change-me" ? "ok" : "fail", detail: !env.CRON_SECRET ? "CRON_SECRET is not set: the 07:00 daily review is refused." : env.CRON_SECRET === "change-me" ? "CRON_SECRET is still the example value from .env.example." : "CRON_SECRET is set." });
   add({

@@ -151,8 +151,10 @@ describe("discussions on records", () => {
     const { ada, admin } = await people();
     const s = await createSubmission(db, ada, filing());
     const { conversationId } = await postInDiscussion(db, ada, "submission", s.id, { body: "Hello" });
+    // The audit log is shared by every test file (never cleared), so count only what this read adds.
+    const before = await auditCount("Conversation read by admin");
     await adminLoadConversation(db, admin, conversationId);
-    expect(await auditCount("Conversation read by admin")).toBe(0);
+    expect(await auditCount("Conversation read by admin")).toBe(before);
     const rows = await adminListConversations(db, admin, {});
     expect(rows.find((r) => r.id === conversationId)).toMatchObject({ kind: "submission", displayTitle: `${s.ackNo} · Talk Test ${n} Ltd`, people: ["Ada Bello"] });
   });

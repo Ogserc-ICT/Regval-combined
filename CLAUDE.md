@@ -20,7 +20,7 @@ This project shares no code, database, number series or Vercel project with the 
 - No example data in production. Seed it only in development and preview environments.
 - Stack: Next.js (App Router), TypeScript, Tailwind, PostgreSQL. The ORM, migration tool and auth approach are chosen in Phase 0 and recorded in `docs/PLAN.md`.
 - Design: a modern, premium dashboard with a sidebar, dark mode by default.
-- Nothing may depend on a local disk or desktop Office: generate PDFs on request and store any kept file in Vercel Blob (private; uploaded files on the Documents tab). There is no email.
+- Nothing may depend on a local disk or desktop Office: generate PDFs on request and store any kept file in Vercel Blob (private; uploaded files on the Documents tab). Email goes only through Microsoft 365 (Microsoft Graph sendMail as the Commission's mailbox, Phase 13, docs/PLAN.md §11m); every send is recorded and audited, and only production sends (elsewhere emails are logged).
 
 ## Commands
 
@@ -62,4 +62,5 @@ Update this list as each phase finishes.
 - Payment receipts: built 20 Nov 2026 (Print receipt on each confirmed payment; CERT-01 style, numbered by the PAY number; signed by the Head of Finance from Admin › Signatories with the e-signature of the linked staff account; migration 0018)
 - Post-approval checks: 1 Dec 2026, after an approval (Registered or Changes Applied) the assigned evaluator or supervisor can still answer the manual checks 9.3–9.7 on the Evaluation tab (every other check stays closed); workflow guide step 30
 - Phase 12, staff messaging (plan in docs/PLAN.md §11l, agreed 1 Dec 2026): 12a direct and group messages built 1 Dec 2026 (migration 0020, Messages and Admin › Messages); 12b discussions on Register entries and own-use notifications, @mentions and reference links built 1 Dec 2026 (migration 0021); 12c attachments (PDF, JPEG, PNG to private Blob) built 2 Dec 2026 (migration 0022), tested by Kamiye 2 Dec 2026
+- Phase 13, emailing documents through Microsoft 365 (plan in docs/PLAN.md §11m, agreed 2 Dec 2026; open points Q31–Q34): 13a adapter, `email_messages` (migration 0023), Admin › Email with test email, go-live check and docs/GO-LIVE.md §6 built 2 Dec 2026; waits for the tenant admin's setup and a test email; 13b (emailing the documents) next
 - Q23 step 1, filed forms and attachments: built 14 Nov 2026 (Documents tab upload, private Vercel Blob, migration 0015); needs a Blob store connected in Vercel (docs/GO-LIVE.md §2)

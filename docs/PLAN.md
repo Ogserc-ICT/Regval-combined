@@ -18,7 +18,7 @@ Phase 0 · 5 Nov 2026 · companion to `docs/SPEC.md` (rules) and `docs/QUESTIONS
 | UI | Tailwind CSS, shadcn/ui (Radix primitives), lucide icons, `next-themes` (dark by default), TanStack Table for registers, Recharts for dashboard charts | Premium dashboard look, one design system for both modules |
 | PDFs | `@react-pdf/renderer` in Node route handlers, streamed (the four registration documents, Phase 10); a kept PDF goes to Vercel Blob (private) | No local disk, no Office |
 | Exports | CSV and `.xlsx` (`exceljs`), generated in chunks and streamed | Replaces "Back up workbook now" |
-| Email | None since Phase 9: the unit and division acknowledgement emails left with the Registry (G9 not applicable) | |
+| Email | None from Phase 9 (the Registry's acknowledgement emails left with it; G9 not applicable) until Phase 13 (§11m): documents sent through Microsoft 365 (Graph `sendMail` as the Commission's mailbox) | |
 | Cron | Vercel Cron `0 6 * * *` → `/api/cron/daily-review` with `CRON_SECRET` | 07:00 Lagos |
 | Tests | Vitest (domain unit tests, worked examples), Vitest + real Postgres for service and concurrency tests, Playwright for a few end-to-end role checks; GitHub Actions with a Postgres service container | Acceptance checks run in CI |
 | Hosting | Vercel Pro, one project; function region and Neon region London (`lhr1` / `aws-eu-west-2`) if Neon offers it, else Frankfurt (`fra1` / `aws-eu-central-1`) | Closest to Lagos; confirm in Phase 1 (Q20) |
@@ -419,6 +419,66 @@ Requested by Kamiye. Every active staff member can message any other on the app:
 
 **Tests**: `tests/integration/messages.test.ts` (membership and access, admin reading audited, edit window, delete keeps text, unread counts, direct-pair uniqueness, no audit row per message, mentions notify, discussion access follows the record), unit tests for the reference linker.
 
+## 11m. Phase 13 plan: emailing documents from the app (agreed 2 Dec 2026)
+
+Requested by Kamiye. Staff email the Commission's documents to the operator's compliance officer, copying whoever should be copied, from the app itself. This reverses "there is no email" (Phase 9): the app sends, it never receives. Decisions (2 Dec 2026): send through **Microsoft 365** (the ogserc.org.ng mailboxes are on it, Q18); emailing a document **sets its sent date** on the entry; **any Registration officer** may send (every send is audited); the standing copies **differ by document**; more documents are added later as needed. Built in two stages, each stopped for testing.
+
+**Why Microsoft 365 (Microsoft Graph), not Resend.** Mail leaves from the Commission's own mailbox (`registration@ogserc.org.ng`) on its own mail servers, so it passes the domain's SPF and DKIM without new DNS records. A copy lands in that mailbox's **Sent Items**, and replies and bounces arrive there as normal mail. Nothing new is bought.
+
+**Microsoft 365 setup (by the tenant admin, once; written up in `docs/GO-LIVE.md` in 13a)**
+- In Microsoft Entra, register an app ("OGSERC Registration app"), single tenant, with a client secret. Do **not** grant it Mail.Send for the whole tenant in Entra.
+- In Exchange Online, limit it to the sending mailbox: a management scope holding only that mailbox, and the role "Application Mail.Send" given to the app over that scope (RBAC for Applications). The app can then send as that one mailbox and nothing else, and can read no mail.
+- Vercel environment variables (Production only): `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_CLIENT_SECRET_EXPIRES` (YYYY-MM-DD; Entra secrets last up to 24 months). The sending mailbox is an admin setting, `emailFrom`, default `registration@ogserc.org.ng` (the address already printed on letters, Q28a). A shared mailbox works and needs no licence.
+
+**Sending, on the server** (`src/server/email/`)
+- One adapter, `send({ from, to, cc, subject, text, attachments })`, two transports: `graph` (client-credentials token, cached until it expires; Graph `sendMail` as the mailbox with the PDF inline and `saveToSentItems`) and `log` (writes the email to the server log and to the app's record, sends nothing). *Changed in 13a:* not "create a draft, then send": drafts need Mail.ReadWrite, which would let the app read the whole mailbox. `sendMail` needs only Mail.Send, returns no message id, and takes attachments inline up to 2.8 MB (the Commission's PDFs are far smaller); our own id goes in an `X-OGSERC-Email-Id` header instead. `EMAIL_TRANSPORT` picks it: `graph` in Production, `log` everywhere else unless set, so development and previews never mail an operator. A preview can be pointed at Graph with `EMAIL_REDIRECT_TO` (every email goes to that one address instead, with the real recipients written at the top of the body).
+- Every send is recorded *before* the call (`sending`), then marked `sent` or `failed` with Microsoft's error in plain words. The external call is never inside a database transaction. A failed email can be retried from its record. "Sent" means Microsoft 365 accepted it; a later bounce arrives in the mailbox, not in the app (the email record says so).
+- The PDF attached is generated at the moment of sending by the same code as the Open and Download buttons (§11i, receipts), and **a copy of exactly what was sent** is kept in the private Blob store under `emails/{submission id}/…` with its SHA-256, so the record shows what the operator received even if the particulars change later. Without a Blob store connected, sending is refused with that reason.
+
+**What can be emailed (13b)**
+
+| Document | When it can be sent | Sent date it sets (only if not already recorded) |
+| --- | --- | --- |
+| Acknowledgement letter | Once the entry is saved (it has an ACK) | None exists today; the email record shows when it went (Q33) |
+| Deficiency notice | Once issued; each notice separately (`?notice=`), the frozen contents | The notice's **sent date** (and so its response due date) and the entry's deficiency notice date, exactly as "Record sent" does today (`recordDeficiencySent`) |
+| CERT-01 certificate | After approval, and only when it is not a draft (both signatories confirmed) | `certificate_sent_on`, as "Record sent" does (`recordCertificateSent`) |
+| Payment receipt | A confirmed, not reversed payment | None |
+
+EVAL-01 is an internal report and is not offered unless the Commission decides otherwise (Q32). Own-use notifications are not covered yet.
+
+**The sent date.** When Microsoft 365 accepts the email, one transaction records the sent date as **today in Lagos** and the audit entry, through the same service functions as "Record sent", so the response clock and every check stay as they are. If the date was already recorded (sent by hand, or emailed before), the email still goes as a copy and the dialog says the date stays as it is. A failed email sets nothing. "Record sent" stays for documents delivered by hand.
+
+**The send dialog** (an **Email** button beside Open / Download on each document card, and on each confirmed payment's receipt)
+- **To**: the entry's compliance officer email, editable; required. **CC**: the standing copies for that document (below), each removable, plus any address typed in. At most 10 addresses in all; each checked with the existing email validator.
+- **Subject and message**: from that document's template, filled in (ACK no., registered name, DEF no. and response due date, registration no., PAY no. and amount, officer's name), editable before sending. Plain text; the Commission's signature block at the foot comes from the template.
+- Shows the attachment (name and size) and an Open link to check it first. Send asks once to confirm, naming the recipients.
+
+**Admin › Email** (admin only)
+- Sending mailbox (`emailFrom`), and a connection check: **Send a test email** to yourself.
+- **Per document**: the standing CCs, each either a staff account (the address follows the account, so no names in code) or a fixed address such as a unit mailbox; whether to copy the sending officer too; and the subject and message template, with the placeholders listed beside it. All empty or default until an admin sets them (Q31).
+- Admin › Go-live gets an **Email** check: transport is Graph, the secret is set and not within 30 days of `MS_CLIENT_SECRET_EXPIRES`, and the last test email succeeded.
+
+**Rules, on the server**
+- New permission `email:send`: Registration officers only. `email:settings`: Admin. Every send is audited ("{Document} emailed" with the recipients; "Email failed" with the reason), shown on the entry's History.
+- The entry must be one the sender may read; the document must exist and be sendable at that moment (checked again on the server, not trusted from the dialog).
+
+**Schema** (one migration in 13a, one in 13b if needed)
+- `email_messages`: id, submission, document kind (`acknowledgement` | `deficiency` | `certificate` | `receipt` | `test`), document id (notice or payment), from, to[], cc[], subject, body, attachment Blob path, name, size, SHA-256, status (`sending` | `sent` | `failed`), Graph message id, internet message id, error, attempt count, sent by, created at, sent at, the sent date it set (if any). No-delete guard; who, what and to whom locked once sent.
+- `email_settings` per document kind: standing CCs (staff ids and fixed addresses), copy sender, subject and body templates.
+- Admin › Data management deletes an entry's emails and their stored copies with the entry, and with the cleared Register; a factory reset includes them.
+
+**Screens**: the Email button and dialog; an **Emails** card on the Documents tab of each entry (date and time, document, to, CC, by whom, Sent / Failed with Retry, open the copy sent); an "Emailed on … to …" line on each document card; Admin › Email. Workflow guide and `docs/END-TO-END.md` updated in 13b; CLAUDE.md's "There is no email" rule updated in 13a.
+
+**13a · Adapter and setup**: the adapter and both transports, `email_messages`, Admin › Email (mailbox, test email), the go-live check, `docs/GO-LIVE.md` steps for the tenant admin. Stop: Kamiye's tenant admin does the setup and a test email arrives from `registration@ogserc.org.ng`.
+
+*As built (13a, 2 Dec 2026):* `src/domain/email.ts` (recipients: split, de-duplicate, at most 10 in To and CC, a CC that is also a To dropped; `emailTransport`; `graphConfig`; `redirectAddress`; `secretExpiry`, warning 30 days ahead). `src/server/email/mailer.ts`: `graphMailer` (token from `login.microsoftonline.com/{tenant}/oauth2/v2.0/token`, cached per app until a minute before expiry; `POST /v1.0/users/{mailbox}/sendMail`; Microsoft's errors put in plain words: expired or wrong secret, unknown tenant or app, mailbox the app may not send as, no such mailbox, throttled, refused address, Microsoft down; the raw code and `request-id` kept for IT), `logMailer`, `getMailer`. `EMAIL_REDIRECT_TO` (ignored on production) sends every email to one address with the real recipients at the top. Migration 0023: `email_messages` (as above, plus `reference`, `transport`, `redirected_to`, `request_id`, `error_detail`, `attempts`, `last_attempt_by/at`; checks on kind, status, transport, test ⇔ no entry, sent ⇔ `sent_at`; no-delete guard; `numbers_locked` on every fact of what was sent; a sent email stays sent). Service `src/server/services/email.ts`: `sendEmail` validates, refuses when the mailer is not ready, inserts `sending`, calls Microsoft outside any transaction, then marks `sent` with the caller's `onSent` (13b: the sent date) and the audit entry in one transaction, or `failed` with "Email failed" audited; if the email went but `onSent` failed, it stays sent and the audit says the sent date was not recorded. `sendTestEmail`, `setSendingMailbox` (the `emailFrom` setting, group Email, audited as a setting change), `listEmails`, `emailSetup`. Permissions `email:send` (Registration) and `email:settings` (Admin). Screens: Admin › Email (sidebar, admins): how this deployment sends, the mailbox, app registration and secret expiry, last test; Send a test email to me; change the mailbox; the latest 50 emails. Admin › Go-live: **Email (Microsoft 365)**: blocking if production only logs or the secret has expired; to do until it is set up, the expiry recorded and a test email sent from the current mailbox. Data management: an entry's emails go with it (and with Register entries cleared); test emails stay. docs/GO-LIVE.md §6 (tenant admin steps with the Exchange PowerShell, Vercel variables, secret renewal), `.env.example`, docs/DEPLOY.md. Tests: `src/domain/email.test.ts`, `src/server/email/mailer.test.ts` (fake fetch), `tests/integration/email.test.ts`.
+
+**13b · Emailing the documents**: per-document settings and templates, the send dialog, sent dates, the Emails card, the kept copy, retry, guide updates. Stop for testing.
+
+**Not built**: receiving or reading mail in the app; tracking bounces or read receipts; emailing operators automatically (every email is sent by a person); SMS; EVAL-01 and own-use documents (until asked); Microsoft sign-in (Q18 stays as decided).
+
+**Tests**: unit tests for the template filling and recipient checks; integration tests with the `log` transport and a fake Graph (sent date set once and only on success, an earlier recorded date left alone, failure sets nothing and can be retried, draft certificate refused, only Registration officers may send, audit rows, the kept copy's checksum, data management removes emails with the entry).
+
 ## 12. Phase map
 
 | Phase | Delivers |
@@ -435,5 +495,6 @@ Requested by Kamiye. Every active staff member can message any other on the app:
 | 10 | The four registration PDFs: acknowledgement letter, deficiency notice, EVAL-01 report, CERT-01 certificate (§11i) |
 | 11 | Payment handover to the Revenue Registry: numbered batches as Excel (11a, built); a direct feed if the Revenue Registry builds the other side (11b, proposed) (§11k) |
 | 12 | Staff messaging: direct and group messages (12a), submission discussions and @mentions (12b), attachments (12c) (§11l) |
+| 13 | Emailing documents through Microsoft 365: adapter and setup (13a, built), the acknowledgement letter, deficiency notice, CERT-01 and payment receipt to the compliance officer with standing copies, setting sent dates (13b) (§11m) |
 
 Phases 3, 4 and 6 built registry parts that Phase 9 removed again (§11a, §11b, §11d are kept as history).

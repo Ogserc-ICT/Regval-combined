@@ -7,7 +7,7 @@ import type { Permission } from "@/domain/roles";
 export type NavIcon =
   | "dashboard" | "register" | "payments" | "documents" | "evaluation" | "ownuse" | "reports" | "audit"
   | "settings" | "holidays" | "users" | "signatories" | "review" | "reference" | "exports" | "data" | "golive"
-  | "messages" | "adminMessages";
+  | "messages" | "adminMessages" | "email";
 
 export type NavItem = {
   label: string;
@@ -58,6 +58,7 @@ export const NAV: NavGroup[] = [
       { label: "Daily review", href: "/admin/daily-review", icon: "review", permission: "registers:read" },
       { label: "Export registers", href: "/admin/exports", icon: "exports", permission: "registers:export" },
       { label: "Messages (all staff)", href: "/admin/messages", icon: "adminMessages", permission: "messages:admin" },
+      { label: "Email", href: "/admin/email", icon: "email", permission: "email:settings" },
       { label: "Data management", href: "/admin/data", icon: "data", permission: "data:clear" },
       { label: "Go-live checks", href: "/admin/go-live", icon: "golive", permission: "settings:write" },
     ],

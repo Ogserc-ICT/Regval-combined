@@ -162,6 +162,13 @@
       "when": 1796196983994,
       "tag": "0022_message_files",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796222581398,
+      "tag": "0023_email_messages",
+      "breakpoints": true
     }
   ]
 }

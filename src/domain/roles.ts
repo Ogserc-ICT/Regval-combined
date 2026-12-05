@@ -28,7 +28,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  registration: "Enter filings and own-use notifications, record payments, keep the document checklist, record when letters and certificates are sent",
+  registration: "Enter filings and own-use notifications, record payments, keep the document checklist, record when letters and certificates are sent, email documents to operators",
   evaluator: "Complete EVAL-01 checks",
   supervisor: "Review evaluations, assign officers, issue deficiency notices",
   approver: "Approve, refuse, lapse",
@@ -76,6 +76,11 @@ export const PERMISSIONS = {
   "messages:use": ["registration", "evaluator", "supervisor", "approver", "finance", "admin", "viewer"],
   /** Admin › Messages: read every conversation (audited), delete any message, manage any group. */
   "messages:admin": ["admin"],
+  // Email (Phase 13, docs/PLAN.md §11m)
+  /** Email a document to the operator from the app: Registration officers (every send is audited). */
+  "email:send": ["registration"],
+  /** Admin › Email: the sending mailbox, test emails, standing copies and templates. */
+  "email:settings": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -36,7 +36,7 @@ The first build step (`tsx scripts/migrate.ts`) needs the database URL **at buil
 
 ## The daily review (dashboard steps)
 
-Since Phase 9 there is no email and no Blob store: the acknowledgement emails and slips left with the Registry. `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY`, `BLOB_READ_WRITE_TOKEN` and `SEED_EXAMPLES` can be removed from the project.
+Since Phase 9 the Registry's acknowledgement emails and slips are gone: `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` and `SEED_EXAMPLES` can be removed from the project. A private Blob store holds uploaded files (docs/GO-LIVE.md §2). Since Phase 13 documents are emailed through Microsoft 365: `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_CLIENT_SECRET_EXPIRES` for Production (docs/GO-LIVE.md §6).
 
 1. **Cron secret.** Project › Settings › Environment Variables: add `CRON_SECRET` (a long random string) for Production and Preview. Vercel sends it to `/api/cron/daily-review`; without it the endpoint answers 401. The schedule (`0 6 * * *`, 07:00 Lagos) is in `vercel.json` and Vercel runs cron jobs on **production** deployments only. Check it under Project › Settings › Cron Jobs after the next production deploy.
 
