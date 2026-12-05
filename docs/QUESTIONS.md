@@ -172,12 +172,15 @@ Decided 2 Dec 2026: send through Microsoft 365 from the Commission's mailbox; em
 
 **Q31. Standing copies per document.** Who is normally copied on each document: the acknowledgement letter, the deficiency notice, CERT-01, the payment receipt? Give roles or mailboxes (for example "Head of Registration", "finance@ogserc.org.ng"), not only names, and whether the sending officer should be copied too.
 Default: no standing copies and the sender not copied; an admin sets them per document under Admin › Email.
+**Decided (5 Dec 2026):** the sending officer is always copied, so the mailbox shows who sent each email through registration@ogserc.org.ng (not a setting). Other standing copies: none until an admin sets them per document under Admin › Email.
 
 **Q32. EVAL-01.** The evaluation report is internal. Should it ever be emailed to the operator?
 Default: no; it is not offered for email.
+**Decided (5 Dec 2026):** not offered for email.
 
 **Q33. Acknowledgement letter sent date.** The deficiency notice and CERT-01 have a sent date on the entry; the acknowledgement letter has none. Should it get one ("Acknowledgement sent on"), set by the first email or recorded by hand?
 Default: no new field; the entry's Emails card shows when it was emailed and to whom.
+**Decided (5 Dec 2026):** as the default: no new field.
 
 **Q34. Microsoft 365 setup.** Who administers the ogserc.org.ng Microsoft 365 tenant? They need to register the app in Entra and limit it to the sending mailbox (steps in docs/GO-LIVE.md once 13a is built). Should mail go from `registration@ogserc.org.ng` (a user or shared mailbox?) or another address?
 Default: `registration@ogserc.org.ng`, an admin setting.

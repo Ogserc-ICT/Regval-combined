@@ -61,7 +61,8 @@ const filing = () => ({
   operatingOnEffectiveDate: "Y",
 });
 
-const audits = (id: string) => db.select({ action: auditLog.action, detail: auditLog.detail }).from(auditLog).where(eq(auditLog.entityId, id));
+/** An email's audit entries (filed under its Register entry, or under the email for a test email). */
+const audits = (id: string) => db.select({ action: auditLog.action, detail: auditLog.detail }).from(auditLog).where(sql`${auditLog.data}->>'emailId' = ${id}`).orderBy(auditLog.seq);
 
 describe("test email", () => {
   it("goes from the sending mailbox to the admin, recorded and audited", async () => {

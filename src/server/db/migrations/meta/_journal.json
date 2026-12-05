@@ -169,6 +169,13 @@
       "when": 1796222581398,
       "tag": "0023_email_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796470119372,
+      "tag": "0024_email_templates",
+      "breakpoints": true
     }
   ]
 }

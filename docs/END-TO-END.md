@@ -18,11 +18,11 @@ A user can hold several roles, but on one submission the evaluating officer, the
 
 - [ ] **Register › New submission:** filing type "New registration", form REG-01A to K, registered name, LGA, primary activity, capacity, licence status, operating on the Effective Date.
 - [ ] Enter the **date received, time received and how it came** (By hand, Email, Online portal).
-- [ ] Not sure what a field is for? See §10, "The New submission form, field by field".
+- [ ] Not sure what a field is for? See §11, "The New submission form, field by field".
 - [ ] Save. The app works out the **deemed receipt date**: email or portal at or after 17:00, or any filing on a weekend or holiday, counts from the next working day. It issues the **ACK** in that year and prices the filing (fee, and the late charge if received after the deadline).
 - [ ] Open the entry: Summary shows the receipt, the deemed receipt date, the category, the fees and the next action. The receipt can no longer be changed.
 - [ ] **Documents tab › Filed form and attachments:** upload the operator's REG-01 form as filed (PDF or scan, "Filed form") and any scanned supporting documents, while the paper is in hand. Click a file name to open it; **Remove…** asks for a reason and keeps a note of it. Evaluators open the same files later instead of asking for the paper.
-- [ ] **Documents card** (Summary tab): open the **acknowledgement letter** (para 10(3)) and send it to the operator. Tick the Schedule 2 documents first so the letter lists them as received; it is generated afresh each time it is opened.
+- [ ] **Documents card** (Summary tab): open the **acknowledgement letter** (para 10(3)) and send it to the operator: **Email** sends it from registration@ogserc.org.ng to the entry's email, copying you (see §7). Tick the Schedule 2 documents first so the letter lists them as received; it is generated afresh each time it is opened.
 - [ ] Try a bad phone (8021846578): it is refused with an example of the right form (08021846578).
 
 ## 3. Payment and the Finance gate
@@ -31,7 +31,7 @@ A user can hold several roles, but on one submission the evaluating officer, the
 - [ ] The Finance officers' bell turns amber and chimes: "Payment to confirm".
 - [ ] **Finance officer:** Payments & Finance, find it, tick "verified with the bank / Remita" and confirm. The officer who recorded a payment cannot confirm it.
 - [ ] When confirmed payments cover what is due, the submission is **released for evaluation** and the assigned evaluator (or the supervisors, if nobody is assigned yet) is notified.
-- [ ] **Finance officer: print the receipt.** On a confirmed payment, **Print receipt** (or Download) gives the official receipt in the CERT-01 style: numbered by the PAY number, the amount in figures and words, what it was for, the ACK / OUN and registration number, the RRR, the account balance, a QR code, and the Head of Finance's name and e-signature. Registration officers and admins can print it too. It prints as a draft without a confirmed Head of Finance, and is marked REVERSED if the payment is later reversed. Pending and rejected payments have no receipt.
+- [ ] **Finance officer: print the receipt.** On a confirmed payment, **Print receipt** (or Download) gives the official receipt in the CERT-01 style: numbered by the PAY number, the amount in figures and words, what it was for, the ACK / OUN and registration number, the RRR, the account balance, a QR code, and the Head of Finance's name and e-signature. Registration officers and admins can print it too. It prints as a draft without a confirmed Head of Finance, and is marked REVERSED if the payment is later reversed. Pending and rejected payments have no receipt. **Registration officer:** **Email** beside the receipt sends it to the operator (§7).
 - [ ] A wrong payment can be rejected (with a reason) or, once confirmed, reversed.
 - [ ] **Finance officer: hand over to the Revenue Registry.** Payments & Finance › **Handover** › **Prepare handover**: every confirmed payment not handed over before (and a reversal line for any handed-over payment reversed since) goes into one batch, `OGSERC/EXP/{year}/{n}`. Download it (Excel), import it into the Revenue Registry, then **Mark imported**. A payment is never in two batches; a batch never changes, so downloading it again is safe. The format is in `docs/REVENUE-REGISTRY-CONTRACT.md`.
 
@@ -47,7 +47,7 @@ A user can hold several roles, but on one submission the evaluating officer, the
 
 - [ ] **Reviewing supervisor:** "Issue deficiency notice". It gets a DEF number; the Registration officers and the evaluator are notified to send it. The clock has not started.
 - [ ] **Supervisor or Registration officer:** open the notice from the submission's **Documents** card to check it. It prints "DRAFT – NOT ISSUED" until it is sent, and says what was outstanding when it was issued.
-- [ ] **Registration officer:** record the **date it was sent** (Evaluation tab › Letters sent), then print the final notice (dated that day, with its response date) and send it. The 14-day response period runs from that date.
+- [ ] **Registration officer:** **Email** on the notice's card sends the final notice (dated today, signed, with its response date) and records it as sent today once Microsoft 365 accepts it. Delivering it by hand instead: record the **date it was sent** (Evaluation tab › Letters sent), then print it. The 14-day response period runs from the sent date.
 - [ ] When the response arrives, **evaluator or supervisor:** "Mark complete" asks for the **date the response was received**.
 - [ ] If no response comes in time, **approving officer:** "Lapse" (only after the period, and only once the notice was sent).
 
@@ -55,7 +55,7 @@ A user can hold several roles, but on one submission the evaluating officer, the
 
 - [ ] **Approve and register:** blocked, with every reason listed, until the checks, documents, payment, signatories and separation of duties allow it. Data flags need a written reason first.
 - [ ] On approval the entry gets its **registration number** (`OGSERC/REG/{year}/{category}-{activity}/{serial}`) and the certificate date. Registration officers and the evaluator are notified.
-- [ ] **Registration officer:** print the **CERT-01 certificate** from the Documents card (serial number, both signatories, QR code), have it signed and sealed, send it, and record the date it was sent (Letters sent).
+- [ ] **Registration officer:** print the **CERT-01 certificate** from the Documents card (serial number, both signatories, QR code), have it signed and sealed, and send it: **Email** sends the PDF and records the sent date; by hand, record the date it was sent (Letters sent).
 - [ ] **Evaluator or supervisor:** Evaluation tab › Checks: after approval only the post-approval actions stay open. Set each to Y (or N/A) as it is done and press "Save post-approval actions": 9.3 CERT-01 signed and sealed, 9.4 certificate issued, 9.5 registrant reminded, 9.6 Public Register updated, 9.7 file closed and indexed. 9.1 and 9.2 are automatic; when 9.1–9.7 are all Y or N/A the file is closed.
 - [ ] Refusing instead: record the **show-cause letter sent** date, wait 14 days, then refuse with one of the three grounds.
 - [ ] If nobody decides within 30 days of completion, the daily review makes the registration **provisional** (para 13(4)).
@@ -65,7 +65,14 @@ A user can hold several roles, but on one submission the evaluating officer, the
 - [ ] **Update or annual confirmation:** a new submission quoting the registration number. On approval the changes are copied to the registration; certificate fields set "certificate needs reissue".
 - [ ] **Own-use (REG-01I):** Own-use › New, with the date, time and channel received and the generator units (200 kW to below 1 MW). It gets an ACK and an OUN; 1 MW or more is refused.
 
-## 7. Every day
+## 7. Emailing documents to the operator
+
+- [ ] **Admin (once):** Admin › Email › Documents: for each document, the staff and unit mailboxes copied every time, and the subject and message. The sending officer is always copied as well, so the mailbox shows who sent each email.
+- [ ] **Registration officer:** **Email** on the acknowledgement letter, a deficiency notice, CERT-01 (once Registered and both signatories confirmed) or a confirmed payment's receipt. The page fills in To (the entry's email), CC (the standing copies) and the message; change anything, **Open** the attachment to check it, then **Send email** and confirm. EVAL-01 is internal and is never emailed.
+- [ ] Sending a deficiency notice or the certificate records its sent date as today, unless a date is already recorded (then the email goes as a copy).
+- [ ] **Documents tab › Emails:** every email about the entry: when, what, to whom, by whom, Sent or Failed. **Open the copy sent** shows exactly what the operator received. A failed email has **Try again**; nothing is recorded on the document until Microsoft 365 accepts it. Replies and bounces arrive in registration@ogserc.org.ng, not in the app.
+- [ ] Development and preview deployments only log emails ("Logged, not sent"); only production sends.
+## 8. Every day
 
 - [ ] **Dashboard:** your work queues (my evaluations, awaiting payment, Finance Desk, ready for decision, overdue deficiency responses, deficiency notices to send, certificates to send) and the figures by category, status, activity and LGA.
 - [ ] **Bell:** amber with a count when something waits for you; it chimes; "Turn on pop-ups" for alerts when the app is minimised; a sound switch.
@@ -75,18 +82,18 @@ A user can hold several roles, but on one submission the evaluating officer, the
 - [ ] **Audit log:** every action, who and when; it cannot be changed or cleared.
 - [ ] **Admin › Export registers:** the Register, payments, own-use or the audit log as Excel or CSV.
 
-## 8. Clearing data (Admin)
+## 9. Clearing data (Admin)
 
 - [ ] **Admin › Data management:** tick what to clear, enter your password, confirm. "Entries only" clears every submission, payment, own-use notification, notification and saved draft; "Everything" also puts the settings, fees, lists, holidays and signatories back to the defaults (a factory reset). Staff, roles and the audit log always stay. A number series starts again at 1 once nothing holds one of its numbers.
 - [ ] **Delete one entry:** open it (Register entry: Summary tab; Own-use page) › "Delete this …" › type its ACK. Payments, documents and the evaluation go with it; it is refused while an update or annual confirmation links to it. Its numbers are never given out again.
 - [ ] **Delete one payment:** in a payments list, "Delete…" on a pending, rejected or reversed payment. A confirmed payment must be reversed first.
 - [ ] Each clear and delete appears in the audit log.
 
-## 9. Staff changes (Admin)
+## 10. Staff changes (Admin)
 
 - [ ] Deactivate someone (they are signed out at once), issue a new one-time password, or **delete** them: they leave every list, but their name stays on the records they worked on. You cannot delete yourself, the last admin, or an officer still assigned to an open evaluation.
 
-## 10. The New submission form, field by field
+## 11. The New submission form, field by field
 
 What each input on **Register › New submission** is for. A \* means the entry cannot be saved without it.
 

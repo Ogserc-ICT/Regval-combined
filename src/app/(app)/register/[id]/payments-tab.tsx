@@ -17,7 +17,7 @@ export async function PaymentsTab({ l, actor }: { l: LoadedSubmission; actor: Ac
           title="Payments"
           description={`Total due ${naira(l.a.totalDue)} · confirmed ${naira(l.a.payments.amountPaid)} · with Finance ${naira(l.a.payments.withFinance)} · balance ${naira(l.a.balance)}`}
         />
-        <PaymentsTable rows={l.payments} actor={actor} revalidateId={l.row.id} showReference={false} />
+        <PaymentsTable rows={l.payments} actor={actor} revalidateId={l.row.id} showReference={false} emailHref={can(actor, "email:send") ? (p) => `/register/${l.row.id}/email?doc=receipt&payment=${p.id}` : undefined} />
       </Card>
       {can(actor, "payment:record") ? (
         <Card>

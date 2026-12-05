@@ -108,6 +108,36 @@ export async function sendEmail(db: Db, actor: Actor | null, input: SendEmailInp
   return deliver(db, actor, row, att, mailer, opts);
 }
 
+/**
+ * Try a recorded email again: one that failed, or one left "sending" past STUCK_AFTER_MS (the
+ * server stopped mid-send; it may have gone). Same record, same recipients and text, the same
+ * kept attachment. Throws "blocked" when it is already sent or another attempt is under way.
+ */
+export async function resendEmail(db: Db, actor: Actor | null, emailId: string, attachment: Attachment | null, opts: SendEmailOptions): Promise<EmailRow> {
+  authorize(actor, opts.permission);
+  const mailer = opts.mailer ?? getMailer();
+  if (!mailer.ready) throw blocked(mailer.notReady ?? "Email is not set up.");
+  const now = new Date();
+  const stuckBefore = new Date(now.getTime() - STUCK_AFTER_MS);
+  const [row] = await db
+    .update(emailMessages)
+    .set({ status: "sending", attempts: sql`${emailMessages.attempts} + 1`, lastAttemptBy: actor.id, lastAttemptAt: now })
+    .where(
+      and(
+        eq(emailMessages.id, emailId),
+        sql`(${emailMessages.status} = 'failed' or (${emailMessages.status} = 'sending' and (${emailMessages.lastAttemptAt} is null or ${emailMessages.lastAttemptAt} < ${stuckBefore})))`,
+      ),
+    )
+    .returning();
+  if (!row) throw blocked("This email has already gone, or is being sent now: refresh the page.");
+  if (row.transport !== mailer.transport) {
+    // Recorded on a deployment that only logged it; never send it for real from here.
+    await db.update(emailMessages).set({ status: "failed", error: "Recorded by a deployment that does not send email; send the document again." }).where(eq(emailMessages.id, row.id));
+    throw blocked("This email was recorded by a deployment that does not send email. Send the document again instead.");
+  }
+  return deliver(db, actor, row, attachment, mailer, opts);
+}
+
 /** Ask the mailer to send a recorded email, then mark it sent or failed. */
 async function deliver(db: Db, actor: Actor, row: EmailRow, att: Attachment | null, mailer: Mailer, opts: SendEmailOptions): Promise<EmailRow> {
   const label = EMAIL_KIND_LABELS[row.kind];
@@ -132,8 +162,8 @@ async function deliver(db: Db, actor: Actor, row: EmailRow, att: Attachment | nu
         actor: auditActor(actor),
         action: "Email failed",
         module: auditModule(row.kind),
-        entityType: "email",
-        entityId: row.id,
+        entityType: row.submissionId ? "submission" : "email",
+        entityId: row.submissionId ?? row.id,
         reference: row.reference,
         detail: `${label} ${recipientsLine(row.toAddresses, row.ccAddresses)} not sent: ${message}`,
         data: { emailId: row.id, error: message, detail },
@@ -154,8 +184,8 @@ async function deliver(db: Db, actor: Actor, row: EmailRow, att: Attachment | nu
           actor: auditActor(actor),
           action: row.kind === "test" ? "Test email sent" : `${label} emailed`,
           module: auditModule(row.kind),
-          entityType: "email",
-          entityId: row.id,
+          entityType: row.submissionId ? "submission" : "email",
+          entityId: row.submissionId ?? row.id,
           reference: row.reference,
           detail: [`${label} ${recipientsLine(row.toAddresses, row.ccAddresses)}${how}`, effect.note].filter(Boolean).join(". "),
           data: { emailId: row.id, from: row.fromAddress, to: row.toAddresses, cc: row.ccAddresses, subject: row.subject, transport: out.transport, requestId: out.requestId, redirectedTo: out.redirectedTo, sentDateSet: effect.sentDateSet },

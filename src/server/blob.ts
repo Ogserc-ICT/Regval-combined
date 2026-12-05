@@ -83,3 +83,28 @@ export const signatureBlobStore: SignatureStore = {
   },
   remove: blobStore.remove,
 };
+
+/** The exact PDF sent by email (Phase 13b), kept under emails/{submission id}/…; the server writes and reads it. */
+export type CopyStore = {
+  /** False when no Blob store is connected: emailing documents is then refused. */
+  enabled(): boolean;
+  save(pathname: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  read(pathname: string): Promise<Buffer | null>;
+};
+
+export const emailCopyStore: CopyStore = {
+  enabled: () => blobEnabled(),
+  async save(pathname, bytes, contentType) {
+    await put(pathname, Buffer.from(bytes), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false });
+  },
+  async read(pathname) {
+    try {
+      const r = await get(pathname, { access: "private", useCache: false });
+      if (!r || r.statusCode !== 200) return null;
+      return Buffer.from(await new Response(r.stream).arrayBuffer());
+    } catch (e) {
+      console.error(`Blob: could not read email copy ${pathname}`, e);
+      return null;
+    }
+  },
+};

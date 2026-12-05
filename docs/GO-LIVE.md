@@ -103,4 +103,6 @@ Do not set `EMAIL_TRANSPORT` on Production: production sends through Microsoft 3
 
 Redeploy, then in the app (as an admin): **Admin › Email › Send a test email to me**. It should arrive from `registration@ogserc.org.ng` within a minute, with a copy in that mailbox's Sent Items. Admin › Go-live checks then shows **Email (Microsoft 365)** as Ready.
 
+**Emailing documents (13b).** Needs the private Blob store (§2) as well: the app keeps a copy of every document it emails, and refuses to email one without it. Then, as an admin, **Admin › Email › Documents**: for each document (acknowledgement letter, deficiency notice, CERT-01, payment receipt) tick the staff and enter any unit mailboxes to copy every time, and adjust the subject and message if wanted. The sending officer is always copied. Try it once on a real entry with your own address in To before emailing an operator.
+
 **Every two years:** before `MS_CLIENT_SECRET_EXPIRES`, the tenant admin creates a new secret (step 3); update `MS_CLIENT_SECRET` and `MS_CLIENT_SECRET_EXPIRES`, redeploy, send a test email, then delete the old secret in Entra. Admin › Email and Go-live warn from 30 days before. After expiry, emails fail with "client secret has expired" and nothing else in the app is affected.

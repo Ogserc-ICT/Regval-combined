@@ -12,6 +12,10 @@ import { submissions } from "./registration";
 export const EMAIL_KINDS = ["test", "acknowledgement", "deficiency", "certificate", "receipt"] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 
+/** The documents staff can email to an operator (13b). EVAL-01 is internal and is not one (Q32). */
+export const DOCUMENT_EMAIL_KINDS = ["acknowledgement", "deficiency", "certificate", "receipt"] as const;
+export type DocumentEmailKind = (typeof DOCUMENT_EMAIL_KINDS)[number];
+
 export const EMAIL_STATUSES = ["sending", "sent", "failed"] as const;
 export type EmailStatus = (typeof EMAIL_STATUSES)[number];
 
@@ -67,4 +71,25 @@ export const emailMessages = pgTable(
     index("email_messages_submission_idx").on(t.submissionId, t.createdAt),
     index("email_messages_created_idx").on(t.createdAt),
   ],
+);
+
+/**
+ * Admin › Email, per document (13b): the standing copies and the subject and message template.
+ * A document with no row uses the defaults in src/domain/email-templates.ts. The sending officer
+ * is always copied as well (Q31, decided 5 Dec 2026), so it is not a setting.
+ */
+export const emailTemplates = pgTable(
+  "email_templates",
+  {
+    kind: text("kind").primaryKey().$type<DocumentEmailKind>(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    /** Staff accounts copied: the address follows the account. */
+    ccUserIds: uuid("cc_user_ids").array().notNull().default(sql`'{}'::uuid[]`),
+    /** Fixed addresses copied, such as a unit mailbox. */
+    ccAddresses: text("cc_addresses").array().notNull().default(sql`'{}'::text[]`),
+    updatedBy: uuid("updated_by").references(() => users.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("email_templates_kind_check", sql`${t.kind} in ('acknowledgement', 'deficiency', 'certificate', 'receipt')`)],
 );

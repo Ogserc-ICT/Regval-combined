@@ -17,12 +17,15 @@ export function PaymentsTable({
   ownerHref,
   revalidateId = "",
   showReference = true,
+  emailHref,
 }: {
   rows: Payment[];
   actor: Actor;
   ownerHref?: (p: Payment) => string;
   revalidateId?: string;
   showReference?: boolean;
+  /** Where to email a confirmed payment's receipt to the operator (Phase 13b); none = no Email link. */
+  emailHref?: (p: Payment) => string | null;
 }) {
   const canDecide = can(actor, "payment:decide");
   const canReverse = can(actor, "payment:reverse");
@@ -94,6 +97,11 @@ export function PaymentsTable({
                         <a href={`/api/pdf/receipt/${p.id}?download=1`} className="text-muted hover:underline">
                           Download
                         </a>
+                        {!p.reversed && emailHref?.(p) ? (
+                          <Link href={emailHref(p)!} className="text-muted hover:underline">
+                            Email
+                          </Link>
+                        ) : null}
                       </div>
                     ) : null}
                     {pending && canDecide && !mine ? (

@@ -6,7 +6,11 @@ import { SECRET_WARN_DAYS } from "@/domain/email";
 import { requirePermission } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { displayStatus, EMAIL_KIND_LABELS, emailSetup, listEmails } from "@/server/services/email";
-import { MailboxForm, TestEmailForm } from "./forms";
+import { asc } from "drizzle-orm";
+import { KIND_PLACEHOLDERS, PLACEHOLDERS, TEMPLATE_KIND_LABELS, type TemplateKind } from "@/domain/email-templates";
+import { users } from "@/server/db/schema";
+import { getTemplates } from "@/server/services/email-documents";
+import { MailboxForm, ResetTemplateForm, TemplateForm, TestEmailForm } from "./forms";
 
 export const metadata: Metadata = { title: "Email" };
 
@@ -21,7 +25,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export default async function EmailAdminPage() {
   await requirePermission("email:settings");
-  const [setup, emails] = await Promise.all([emailSetup(db), listEmails(db, { limit: 50 })]);
+  const [setup, emails, templates, staff] = await Promise.all([
+    emailSetup(db),
+    listEmails(db, { limit: 50 }),
+    getTemplates(db),
+    db.select({ id: users.id, name: users.name, email: users.email, active: users.active }).from(users).orderBy(asc(users.name)),
+  ]);
   const exp = setup.expiry;
 
   return (
@@ -107,6 +116,39 @@ export default async function EmailAdminPage() {
         </div>
       </div>
 
+      <h2 className="mt-8 mb-1 text-lg font-semibold">Documents</h2>
+      <p className="mb-4 text-sm text-muted">
+        What each email says, and who is copied every time. Registration officers send them from a Register entry and can still change any of it before sending. The sending officer is always copied, so the
+        mailbox shows who sent each one (Q31). EVAL-01 is internal and is never emailed.
+      </p>
+      <div className="grid gap-6 xl:grid-cols-2">
+        {(Object.keys(TEMPLATE_KIND_LABELS) as TemplateKind[]).map((kind) => {
+          const t = templates[kind];
+          return (
+            <Card key={kind}>
+              <CardHeader
+                title={TEMPLATE_KIND_LABELS[kind]}
+                description={t.custom ? `Changed ${t.updatedAt ? lagosDateTime(t.updatedAt) : ""}${t.updatedByName ? ` by ${t.updatedByName}` : ""}` : "The default: no standing copies"}
+                actions={t.custom ? <ResetTemplateForm kind={kind} /> : undefined}
+              />
+              <CardBody className="flex flex-col gap-4">
+                <TemplateForm kind={kind} subject={t.subject} body={t.body} ccUserIds={t.ccUserIds} ccAddresses={t.ccAddresses} staff={staff} />
+                <details className="text-xs">
+                  <summary className="cursor-pointer text-muted">Placeholders for this document</summary>
+                  <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+                    {KIND_PLACEHOLDERS[kind].map((p) => (
+                      <div key={p} className="contents">
+                        <dt className="font-mono">{`{${p}}`}</dt>
+                        <dd className="text-muted">{PLACEHOLDERS[p]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              </CardBody>
+            </Card>
+          );
+        })}
+      </div>
       <Card className="mt-6">
         <CardHeader title="Emails sent" description="The latest 50, every kind. Each Register entry shows its own on its Documents tab." />
         <Table>

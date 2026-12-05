@@ -486,46 +486,57 @@ const isDate = (v: string | null | undefined): v is string => !!v && /^\d{4}-\d{
 /** The date the outstanding deficiency notice was sent; starts its response period (para 13(1)(b)). */
 export async function recordDeficiencySent(db: Db, actor: Actor | null, id: string, sentOn: string): Promise<string> {
   authorize(actor, "letters:record-sent");
-  return db.transaction(async (tx) => {
-    const l = await lockAndLoad(tx, id);
-    if (l.row.status !== ST.DEFICIENCY) throw blocked("No deficiency notice is outstanding.");
-    const [notice] = await tx
-      .select()
-      .from(deficiencyNotices)
-      .where(eq(deficiencyNotices.submissionId, id))
-      .orderBy(desc(deficiencyNotices.issuedAt))
-      .limit(1);
-    if (!notice) throw blocked("No deficiency notice is recorded.");
-    if (notice.sentOn) throw blocked(`${notice.defNo} was already recorded as sent on ${longDate(notice.sentOn)}.`);
-    const p = new Problems();
-    if (!isDate(sentOn)) p.field("sentOn", "Enter the date the notice was sent (YYYY-MM-DD).");
-    else if (sentOn > l.ctx.today) p.field("sentOn", "The sent date cannot be in the future.");
-    else if (sentOn < notice.issuedOn) p.field("sentOn", `The notice was issued on ${longDate(notice.issuedOn)}; it cannot have been sent before that.`);
-    p.throwIfAny();
-    const due = addDays(sentOn, l.settings.deficiencyResponseDays);
-    await tx.update(deficiencyNotices).set({ sentOn, responseDue: due }).where(eq(deficiencyNotices.id, notice.id));
-    await tx.update(submissions).set({ deficiencyNoticeDate: sentOn, updatedAt: new Date() }).where(eq(submissions.id, id));
-    await audit(tx, actor, l, "Deficiency notice sent", `${notice.defNo} sent on ${longDate(sentOn)}; response due ${longDate(due)}`);
-    return `${notice.defNo} sent on ${longDate(sentOn)}. Response due ${longDate(due)}.`;
-  });
+  return db.transaction((tx) => applyDeficiencySent(tx, actor, id, sentOn));
+}
+
+/**
+ * Records the outstanding deficiency notice as sent on `sentOn`, inside the caller's
+ * transaction: "Record sent" by hand, or an email accepted by Microsoft 365 (Phase 13b).
+ * `noticeId`, when given, must be that outstanding notice.
+ */
+export async function applyDeficiencySent(tx: Tx, actor: Actor, id: string, sentOn: string, opts: { noticeId?: string; how?: string } = {}): Promise<string> {
+  const l = await lockAndLoad(tx, id);
+  if (l.row.status !== ST.DEFICIENCY) throw blocked("No deficiency notice is outstanding.");
+  const [notice] = await tx
+    .select()
+    .from(deficiencyNotices)
+    .where(eq(deficiencyNotices.submissionId, id))
+    .orderBy(desc(deficiencyNotices.issuedAt))
+    .limit(1);
+  if (!notice) throw blocked("No deficiency notice is recorded.");
+  if (opts.noticeId && notice.id !== opts.noticeId) throw blocked(`${notice.defNo} is the outstanding notice, not this one.`);
+  if (notice.sentOn) throw blocked(`${notice.defNo} was already recorded as sent on ${longDate(notice.sentOn)}.`);
+  const p = new Problems();
+  if (!isDate(sentOn)) p.field("sentOn", "Enter the date the notice was sent (YYYY-MM-DD).");
+  else if (sentOn > l.ctx.today) p.field("sentOn", "The sent date cannot be in the future.");
+  else if (sentOn < notice.issuedOn) p.field("sentOn", `The notice was issued on ${longDate(notice.issuedOn)}; it cannot have been sent before that.`);
+  p.throwIfAny();
+  const due = addDays(sentOn, l.settings.deficiencyResponseDays);
+  await tx.update(deficiencyNotices).set({ sentOn, responseDue: due }).where(eq(deficiencyNotices.id, notice.id));
+  await tx.update(submissions).set({ deficiencyNoticeDate: sentOn, updatedAt: new Date() }).where(eq(submissions.id, id));
+  await audit(tx, actor, l, "Deficiency notice sent", `${notice.defNo} sent on ${longDate(sentOn)}${opts.how ?? ""}; response due ${longDate(due)}`);
+  return `${notice.defNo} sent on ${longDate(sentOn)}. Response due ${longDate(due)}.`;
 }
 
 /** The date the registration certificate was actually sent to the registrant. */
 export async function recordCertificateSent(db: Db, actor: Actor | null, id: string, sentOn: string): Promise<string> {
   authorize(actor, "letters:record-sent");
-  return db.transaction(async (tx) => {
-    const l = await lockAndLoad(tx, id);
-    if (!l.row.certificateIssueDate) throw blocked("No certificate has been issued for this submission.");
-    if (l.row.certificateSentOn) throw blocked(`The certificate was already recorded as sent on ${longDate(l.row.certificateSentOn)}.`);
-    const p = new Problems();
-    if (!isDate(sentOn)) p.field("sentOn", "Enter the date the certificate was sent (YYYY-MM-DD).");
-    else if (sentOn > l.ctx.today) p.field("sentOn", "The sent date cannot be in the future.");
-    else if (sentOn < l.row.certificateIssueDate) p.field("sentOn", `The certificate was issued on ${longDate(l.row.certificateIssueDate)}; it cannot have been sent before that.`);
-    p.throwIfAny();
-    await tx.update(submissions).set({ certificateSentOn: sentOn, updatedAt: new Date() }).where(eq(submissions.id, id));
-    await audit(tx, actor, l, "Certificate sent", `${l.row.registrationNo ?? l.row.ackNo}: certificate sent on ${longDate(sentOn)}`);
-    return `Certificate sent on ${longDate(sentOn)}.`;
-  });
+  return db.transaction((tx) => applyCertificateSent(tx, actor, id, sentOn));
+}
+
+/** As applyDeficiencySent, for the certificate. */
+export async function applyCertificateSent(tx: Tx, actor: Actor, id: string, sentOn: string, opts: { how?: string } = {}): Promise<string> {
+  const l = await lockAndLoad(tx, id);
+  if (!l.row.certificateIssueDate) throw blocked("No certificate has been issued for this submission.");
+  if (l.row.certificateSentOn) throw blocked(`The certificate was already recorded as sent on ${longDate(l.row.certificateSentOn)}.`);
+  const p = new Problems();
+  if (!isDate(sentOn)) p.field("sentOn", "Enter the date the certificate was sent (YYYY-MM-DD).");
+  else if (sentOn > l.ctx.today) p.field("sentOn", "The sent date cannot be in the future.");
+  else if (sentOn < l.row.certificateIssueDate) p.field("sentOn", `The certificate was issued on ${longDate(l.row.certificateIssueDate)}; it cannot have been sent before that.`);
+  p.throwIfAny();
+  await tx.update(submissions).set({ certificateSentOn: sentOn, updatedAt: new Date() }).where(eq(submissions.id, id));
+  await audit(tx, actor, l, "Certificate sent", `${l.row.registrationNo ?? l.row.ackNo}: certificate sent on ${longDate(sentOn)}${opts.how ?? ""}`);
+  return `Certificate sent on ${longDate(sentOn)}.`;
 }
 
 const CHANGE_FIELDS = [

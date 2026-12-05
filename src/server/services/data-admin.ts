@@ -23,6 +23,7 @@ import {
   dailyReviewRuns,
   deficiencyNotices,
   emailMessages,
+  emailTemplates,
   documentChecklist,
   evaluationAnswers,
   evaluations,
@@ -58,7 +59,7 @@ export const CLEAR_GROUPS = {
   messages: { label: "Messages", detail: "Every staff conversation and discussion, message, earlier version of an edited message and file sent. Not ticked by default: messages are kept until an admin clears them", recommended: false, setup: false },
   drafts: { label: "Saved form drafts", detail: "Typing kept across an idle sign-out", recommended: true, setup: false },
   dailyReview: { label: "Daily review history", detail: "The record of past daily review runs (it can run again today)", recommended: false, setup: false },
-  settings: { label: "Settings", detail: "Every setting back to its default, including the Effective Date placeholder", recommended: false, setup: true },
+  settings: { label: "Settings", detail: "Every setting back to its default, including the Effective Date placeholder and the email templates and standing copies", recommended: false, setup: true },
   fees: { label: "Fee table and activity map", detail: "Back to the workbook's Schedule 3 values and activity categories", recommended: false, setup: true },
   lists: { label: "Drop-down lists", detail: "Back to the workbook's lists (values you added are removed)", recommended: false, setup: true },
   holidays: { label: "Holidays", detail: "Back to the workbook's holiday list", recommended: false, setup: true },
@@ -178,7 +179,7 @@ async function restoreSetup(tx: Tx, group: ClearGroup, files: string[]): Promise
   const ref = referenceSeed as unknown as RefSeed;
   switch (group) {
     case "settings":
-      return (await tx.delete(settings).returning({ k: settings.key })).length;
+      return (await tx.delete(settings).returning({ k: settings.key })).length + (await tx.delete(emailTemplates).returning({ k: emailTemplates.kind })).length;
     case "fees": {
       for (const f of ref.fees) {
         await tx.insert(feeSchedule).values(f).onConflictDoUpdate({ target: feeSchedule.category, set: { ...f, updatedAt: new Date() } });

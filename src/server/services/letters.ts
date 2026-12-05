@@ -1,5 +1,5 @@
 /**
- * The four registration documents (Phase 10; SPEC §24.1; templates in docs/templates/).
+ * The four registration documents (Phase 10; SPEC Â§24.1; templates in docs/templates/).
  * Each loader gathers what one document prints, from the current records, as plain data
  * for its PDF component in src/server/pdf/. The deficiency notice prints what was frozen
  * when it was issued.
@@ -8,12 +8,12 @@
  * person has done their step: the acknowledgement letter always (its signer is fixed when it
  * prints), the deficiency notice once sent, EVAL-01 once the final decision is recorded.
  * CERT-01 carries the e-signatures of the Chairman / CEO and the Secretary to the Commission,
- * uploaded on their rows under Admin › Signatories, once each is confirmed. The payment receipt
+ * uploaded on their rows under Admin â€º Signatories, once each is confirmed. The payment receipt
  * carries the Head of Finance's: their own, else that of the staff account linked to them.
  */
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { addDays, lagosDate, type LocalDate } from "@/domain/dates";
-import { FILING_LABELS, UNLICENSED } from "@/domain/registration/types";
+import { FILING_LABELS, ST, UNLICENSED } from "@/domain/registration/types";
 import { POST_APPROVAL_CHECKS } from "@/domain/registration/checks";
 import type { DbOrTx } from "../db/connect";
 import { deficiencyNotices, ownUseNotifications, payments, signatories, users, type DeficiencyContents } from "../db/schema";
@@ -39,7 +39,7 @@ const activityName = (l: LoadedSubmission, code: string | null) => (code ? (l.re
 const categoryText = (l: LoadedSubmission, cat: string | null) => {
   if (!cat) return null;
   const d = l.ref.fees.find((f) => f.category === cat)?.description;
-  return d ? `${cat} — ${d}` : cat;
+  return d ? `${cat} â€” ${d}` : cat;
 };
 
 /** What a deficiency notice says, frozen into the notice when it is issued (issueDeficiency). */
@@ -162,8 +162,18 @@ export type DeficiencyData = {
   signature: Buffer | null;
 };
 
-/** The latest notice on the submission, or the one asked for. */
-export async function deficiencyData(db: DbOrTx, id: string, noticeId?: string | null, store: SignatureStore = signatureBlobStore): Promise<DeficiencyData> {
+/**
+ * The latest notice on the submission, or the one asked for. `sendingOn` prints a notice not yet
+ * sent as it goes out by email that day (dated, signed, not a draft); its sent date is recorded
+ * once Microsoft 365 accepts the email.
+ */
+export async function deficiencyData(
+  db: DbOrTx,
+  id: string,
+  noticeId?: string | null,
+  store: SignatureStore = signatureBlobStore,
+  opts: { sendingOn?: LocalDate } = {},
+): Promise<DeficiencyData & { noticeId: string; sentOn: LocalDate | null; outstanding: boolean }> {
   const l = await loadSubmission(db, id);
   const where = noticeId ? and(eq(deficiencyNotices.submissionId, id), eq(deficiencyNotices.id, noticeId)) : eq(deficiencyNotices.submissionId, id);
   const [notice] = await db.select().from(deficiencyNotices).where(where).orderBy(desc(deficiencyNotices.issuedAt)).limit(1);
@@ -175,9 +185,13 @@ export async function deficiencyData(db: DbOrTx, id: string, noticeId?: string |
     contents = deficiencyContents(l, names.get(notice.issuedBy ?? "") ?? null);
   }
   const today = lagosToday();
-  const sent = notice.sentOn;
+  const sent = notice.sentOn ?? opts.sendingOn ?? null;
   const sig = sent && notice.issuedBy ? ((await signaturesOf(db, [notice.issuedBy], store)).get(notice.issuedBy) ?? null) : null;
+  const [latest] = await db.select({ id: deficiencyNotices.id }).from(deficiencyNotices).where(eq(deficiencyNotices.submissionId, id)).orderBy(desc(deficiencyNotices.issuedAt)).limit(1);
   return {
+    noticeId: notice.id,
+    sentOn: notice.sentOn,
+    outstanding: latest?.id === notice.id && l.row.status === ST.DEFICIENCY,
     head: letterhead(l),
     defNo: notice.defNo,
     ackNo: l.row.ackNo,
@@ -250,7 +264,7 @@ export async function evaluationData(db: DbOrTx, id: string, store: SignatureSto
     ackNo: row.ackNo,
     registrant: row.registeredName,
     filingLabel: FILING_LABELS[row.filingType as keyof typeof FILING_LABELS],
-    categoryActivity: [a.categoryApplied, act].filter(Boolean).join(" — ") || "Not determined",
+    categoryActivity: [a.categoryApplied, act].filter(Boolean).join(" â€” ") || "Not determined",
     evaluator: name(ev?.evaluatingOfficerId),
     supervisor: name(ev?.reviewingSupervisorId),
     approver: name(ev?.approvingOfficerId),
@@ -337,20 +351,20 @@ export async function certificateData(db: DbOrTx, id: string, store: SignatureSt
     ? `${row.licenceStatus}${licNos.length ? `, No. ${licNos.join("; ")}` : ""}`
     : licNos.join("; ") || "None stated";
   return {
-    serial: row.certificateSerial ? String(row.certificateSerial).padStart(4, "0") : "—",
+    serial: row.certificateSerial ? String(row.certificateSerial).padStart(4, "0") : "â€”",
     registrationNo: row.registrationNo,
     registrant: row.registeredName,
     cacNo: row.cacNo,
     address: row.registeredAddress,
-    category: categoryText(l, a.categoryApplied) ?? "—",
-    primaryActivity: activityName(l, row.primaryActivity) ?? "—",
+    category: categoryText(l, a.categoryApplied) ?? "â€”",
+    primaryActivity: activityName(l, row.primaryActivity) ?? "â€”",
     otherActivities: l.otherActivities.map((c) => activityName(l, c)).filter((x): x is string => !!x),
-    serviceArea: area || "—",
+    serviceArea: area || "â€”",
     licence,
     issueDate: row.certificateIssueDate,
     chairman,
     secretary,
-    draftReason: missing.length ? `Signatories: ${missing.join("; ")}. Confirm them under Admin › Signatories.` : null,
+    draftReason: missing.length ? `Signatories: ${missing.join("; ")}. Confirm them under Admin â€º Signatories.` : null,
     voidReason: row.status && row.status !== "Registered" ? row.status : null,
     needsReissue: row.certificateNeedsReissue,
     submissionId: row.id,
@@ -427,9 +441,9 @@ export async function receiptData(db: DbOrTx, paymentId: string, store: Signatur
   }
   const hof = await signatoryRow(db, "head_of_finance");
   const draftReason = !hof
-    ? "No Head of Finance under Admin › Signatories."
+    ? "No Head of Finance under Admin â€º Signatories."
     : !hof.confirmed
-      ? `${hof.name} (Head of Finance) is not confirmed under Admin › Signatories.`
+      ? `${hof.name} (Head of Finance) is not confirmed under Admin â€º Signatories.`
       : null;
   const signature = hof?.confirmed ? await signatoryImage(db, hof, store) : null;
   return {
