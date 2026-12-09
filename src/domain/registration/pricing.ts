@@ -170,3 +170,44 @@ export const FILING_FEE_NOTE: Record<Filing, string> = {
   UPDATE: "No late charge; fee only if charged on updates",
   ANNUAL: "No late charge; fee only if charged on updates",
 };
+
+/**
+ * "Please confirm" warnings shown before a new entry is first priced, so a wrong
+ * input is caught while the officer is still on the form (the price is frozen on
+ * save and only an admin can recalculate it, SPEC §8.3):
+ *  - the filing would carry a late charge (days late, deadline and its basis, total due);
+ *  - the category the entry is billed at is not the category of the form filed.
+ */
+export function pricingWarnings(
+  s: Pick<SubmissionFacts, "operatingOnEffectiveDate" | "plannedStartDate" | "formFiled" | "approvedWaiver">,
+  pricing: Pricing | null,
+  deemedReceipt: LocalDate,
+  ref: Pick<RefData, "forms">,
+  settings: Settings,
+): string[] {
+  if (!pricing) return [];
+  const out: string[] = [];
+  const dl = daysLate(deemedReceipt, pricing.deadline);
+  const late = lateCharge(dl, pricing.lateInitial, pricing.lateDaily, pricing.lateCap);
+  if (late > 0 && pricing.deadline) {
+    const waiver = s.approvedWaiver ?? 0;
+    const total = settings.waiverReducesLate === "Y" ? Math.max(0, pricing.fee + late - waiver) : Math.max(0, pricing.fee - waiver) + late;
+    const basis =
+      s.operatingOnEffectiveDate === "N" && s.plannedStartDate
+        ? `New operator: the deadline is ${settings.newOperatorLeadDays} days before the planned start date (${longDate(s.plannedStartDate)}). If the operator was already operating on the Effective Date (${longDate(settings.effectiveDate)}), set "Operating on the Effective Date?" to Y; otherwise check the planned start date.`
+        : `Existing operator: the deadline follows the Effective Date (${longDate(settings.effectiveDate)}).`;
+    out.push(
+      `This filing will be ${dl} day${dl === 1 ? "" : "s"} late (registration deadline ${longDate(pricing.deadline)}; deemed received ${longDate(deemedReceipt)}). ` +
+        `Late charge ${formatNaira(late)}; total due ${formatNaira(total)}. ${basis} The charge is fixed when saved; only an admin can recalculate it.`,
+    );
+  }
+  const filed = s.formFiled ? ref.forms.find((f) => f.form === s.formFiled) : undefined;
+  if (filed && filed.category !== pricing.category) {
+    const billed = ref.forms.find((f) => f.category === pricing.category);
+    out.push(
+      `The form filed is ${filed.form} (Category ${filed.category}, ${filed.title}), but the activities and capacity entered bill this entry as Category ${pricing.category}` +
+        `${billed ? ` (${billed.title})` : ""}, fee ${formatNaira(pricing.fee)}. Check the primary activity, other activities, installed capacity (blank counts as 0 MW) and any category override.`,
+    );
+  }
+  return out;
+}

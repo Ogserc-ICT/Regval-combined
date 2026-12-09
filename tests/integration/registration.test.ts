@@ -172,6 +172,27 @@ describe("save submission (SPEC §6)", () => {
     await createSubmission(db, registry, input({ cacNo: "RC777" }), { confirmWarnings: true });
   });
 
+  it("a late charge or a form that does not match the billed category needs confirmation before the price is fixed", async () => {
+    const { registry } = await team();
+    // New operator starting the day it filed: deadline 30 days earlier, 30 days late (category D: ₦500,000 + 30 × ₦100,000).
+    const late = input({ operatingOnEffectiveDate: "N", plannedStartDate: "2026-11-04" });
+    const e = await failure(createSubmission(db, registry, late));
+    expect(e.kind).toBe("confirm");
+    expect(e.reasons).toHaveLength(1);
+    expect(e.reasons[0]).toMatch(/30 days late .*Late charge ₦3,500,000; total due ₦3,800,000/);
+    expect(e.reasons[0]).toMatch(/Operating on the Effective Date\?" to Y/);
+    const s = await createSubmission(db, registry, late, { confirmWarnings: true });
+    expect((await loadSubmission(db, s.id))!.a.lateCharge).toBe(350_000_000);
+
+    // REG-01B filed, but a 5 MW generator bills as category D.
+    const m = await failure(createSubmission(db, registry, input({ formFiled: "REG-01B" })));
+    expect(m.kind).toBe("confirm");
+    expect(m.reasons[0]).toMatch(/form filed is REG-01B \(Category B.*bill this entry as Category D/);
+
+    // On time and on the right form: no question asked.
+    await createSubmission(db, registry, input());
+  });
+
   it("edits are audited old → new and do not change the frozen pricing", async () => {
     const { registry } = await team();
     const s = await createSubmission(db, registry, input());

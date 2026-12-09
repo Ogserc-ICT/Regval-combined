@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "../settings";
-import { categoryAuto, currentPricing, daysLate, deadlineFor, lateCharge, money } from "./pricing";
+import { categoryAuto, currentPricing, daysLate, deadlineFor, lateCharge, money, pricingWarnings } from "./pricing";
 import { REF, submission } from "./testing";
 
 const S = DEFAULT_SETTINGS;
@@ -134,5 +134,32 @@ describe("deadlines and the snapshot (SPEC §9, §30.3)", () => {
   });
   it("days late never goes negative", () => {
     expect(daysLate("2026-12-01", "2026-12-21")).toBe(0);
+  });
+});
+
+describe("pricing warnings before the price is fixed", () => {
+  const facts = { operatingOnEffectiveDate: "N" as const, plannedStartDate: "2026-12-09", formFiled: "REG-01C", approvedWaiver: 0 };
+  // Category C: fee ₦500,000; late ₦1,000,000 + ₦200,000 a day, cap ₦20,000,000.
+  const priceC = (deadline: string | null) => ({ category: "C", fee: kobo(500_000), lateInitial: kobo(1_000_000), lateDaily: kobo(200_000), lateCap: kobo(20_000_000), deadline, effectiveDate: S.effectiveDate });
+
+  it("a new operator starting the day it files is 30 days late: ₦7,000,000 late, ₦7,500,000 due", () => {
+    const w = pricingWarnings(facts, priceC("2026-11-09"), "2026-12-09", REF, S);
+    expect(w).toHaveLength(1);
+    expect(w[0]).toMatch(/30 days late \(registration deadline 9 November 2026; deemed received 9 December 2026\)/);
+    expect(w[0]).toMatch(/Late charge ₦7,000,000; total due ₦7,500,000/);
+    expect(w[0]).toMatch(/New operator: .*Operating on the Effective Date\?" to Y/);
+  });
+  it("an existing operator is told the deadline follows the Effective Date", () => {
+    const w = pricingWarnings({ ...facts, operatingOnEffectiveDate: "Y" }, priceC("2026-12-21"), "2026-12-23", REF, S);
+    expect(w[0]).toMatch(/2 days late.*Existing operator/);
+  });
+  it("on time and on the matching form: no warning", () => {
+    expect(pricingWarnings(facts, priceC("2027-01-01"), "2026-12-09", REF, S)).toEqual([]);
+    expect(pricingWarnings(facts, null, "2026-12-09", REF, S)).toEqual([]);
+  });
+  it("a REG-01B filing billed as category K is pointed out", () => {
+    const k = { category: "K", fee: kobo(100_000), lateInitial: 0, lateDaily: 0, lateCap: 0, deadline: null, effectiveDate: S.effectiveDate };
+    const w = pricingWarnings({ ...facts, formFiled: "REG-01B" }, k, "2026-12-09", REF, S);
+    expect(w).toEqual([expect.stringMatching(/form filed is REG-01B \(Category B, Integrated utilities\).*Category K .*fee ₦100,000.*blank counts as 0 MW/)]);
   });
 });

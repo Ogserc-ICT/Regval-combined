@@ -4,7 +4,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { isLocalDate } from "@/domain/dates";
 import { principalLgaChoices } from "@/domain/registration/lga";
-import { currentPricing } from "@/domain/registration/pricing";
+import { currentPricing, pricingWarnings } from "@/domain/registration/pricing";
 import { FILING_LABELS, ST, type Filing } from "@/domain/registration/types";
 import { validateCac, validateEmail, validatePhone, normaliseTin } from "@/domain/validators";
 import { auditActor, authorize, type Actor } from "../../auth/actor";
@@ -265,6 +265,23 @@ async function warnings(tx: Tx, row: Pick<SubmissionRow, "id" | "linkedSubmissio
   return d.cac ? [`CAC number ${row.cacNo} is already on ${d.cac.ack} (${d.cac.name}). One registration per person (para 11(4)). Save anyway?`] : [];
 }
 
+/** Late charge and form/category warnings before the price is first fixed (pricingWarnings). */
+function firstPricingWarnings(
+  cols: Columns,
+  pricing: ReturnType<typeof currentPricing>,
+  deemed: string,
+  ref: Awaited<ReturnType<typeof loadRef>>,
+  settings: Awaited<ReturnType<typeof getSettings>>,
+): string[] {
+  const facts = {
+    operatingOnEffectiveDate: (cols.operatingOnEffectiveDate as "Y" | "N" | null) ?? null,
+    plannedStartDate: cols.plannedStartDate ?? null,
+    formFiled: cols.formFiled ?? null,
+    approvedWaiver: cols.approvedWaiver ?? 0,
+  };
+  return pricingWarnings(facts, pricing, deemed, ref, settings);
+}
+
 /** A new Register entry: computes the deemed receipt date (para 10(3)) and issues the ACK. */
 export async function createSubmission(db: Db, actor: Actor | null, input: SubmissionInput, opts: SaveOptions = {}): Promise<{ id: string; ackNo: string }> {
   authorize(actor, "submission:save");
@@ -274,10 +291,13 @@ export async function createSubmission(db: Db, actor: Actor | null, input: Submi
     const v = await validate(tx, input, null, today);
     const pricing = checkPricing(v.problems, v.cols, v.ref, settings, v.others);
     v.problems.throwIfAny();
-    const w = await warnings(tx, { id: "00000000-0000-0000-0000-000000000000", linkedSubmissionId: v.linkedId, cacNo: v.cols.cacNo ?? null, registeredName: v.cols.registeredName });
+    const deemed = await deemedFor(tx, { receivedAt: v.cols.receivedAt, channel: v.cols.submissionChannel });
+    const w = [
+      ...(await warnings(tx, { id: "00000000-0000-0000-0000-000000000000", linkedSubmissionId: v.linkedId, cacNo: v.cols.cacNo ?? null, registeredName: v.cols.registeredName })),
+      ...firstPricingWarnings(v.cols, pricing, deemed, v.ref, settings),
+    ];
     if (w.length && !opts.confirmWarnings) throw needsConfirmation(...w);
 
-    const deemed = await deemedFor(tx, { receivedAt: v.cols.receivedAt, channel: v.cols.submissionChannel });
     const ackNo = await issueAck(tx, deemed);
     const [row] = await tx
       .insert(submissions)
@@ -309,7 +329,10 @@ async function saveDraftInTx(tx: Tx, actor: Actor, id: string, input: Submission
   keepReceipt(v.cols, row);
   const pricing = checkPricing(v.problems, v.cols, v.ref, settings, v.others);
   v.problems.throwIfAny();
-  const w = await warnings(tx, { id, linkedSubmissionId: v.linkedId, cacNo: v.cols.cacNo ?? null, registeredName: v.cols.registeredName });
+  const w = [
+    ...(await warnings(tx, { id, linkedSubmissionId: v.linkedId, cacNo: v.cols.cacNo ?? null, registeredName: v.cols.registeredName })),
+    ...(row.deemedReceiptDate ? firstPricingWarnings(v.cols, pricing, row.deemedReceiptDate, v.ref, settings) : []),
+  ];
   if (w.length && !opts.confirmWarnings) throw needsConfirmation(...w);
   await tx.update(submissions).set({ ...v.cols, updatedAt: new Date() }).where(eq(submissions.id, id));
   await writeChildren(tx, id, v.others, v.licences);
