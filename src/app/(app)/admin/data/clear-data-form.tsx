@@ -1,7 +1,8 @@
 "use client";
 
 import { AlertTriangle, Eraser } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { PasswordInput } from "@/components/password-input";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Notice } from "@/components/ui";
 import { clearDataAction } from "./actions";
@@ -10,7 +11,7 @@ export type GroupInfo = { key: string; label: string; detail: string; recommende
 
 /** The clear-data checklist: tick what goes, keep the rest. Ticking everything is a factory reset. */
 export function ClearDataForm({ groups }: { groups: GroupInfo[] }) {
-  const [state, action, pending] = useActionState(clearDataAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(clearDataAction, undefined);
   const [ticked, setTicked] = useState<Set<string>>(() => new Set(groups.filter((g) => g.recommended).map((g) => g.key)));
   const [understood, setUnderstood] = useState(false);
   const set = (keys: string[]) => setTicked(new Set(keys));
@@ -58,7 +59,7 @@ export function ClearDataForm({ groups }: { groups: GroupInfo[] }) {
             <FormErrors reasons={state.reasons} />
           </div>
         ) : null}
-        <form action={action} className="flex flex-col gap-5">
+        <form ref={actionRef} onSubmit={action} className="flex flex-col gap-5">
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="secondary" onClick={() => set(groups.filter((g) => g.recommended).map((g) => g.key))}>
               Entries only (recommended)

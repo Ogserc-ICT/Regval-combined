@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Field, FormErrors, Input, Notice } from "@/components/ui";
 import { removeSignatorySignatureAction, saveSignatorySignatureAction } from "../actions";
 
@@ -10,7 +11,7 @@ import { removeSignatorySignatureAction, saveSignatorySignatureAction } from "..
  * Head of Finance, once the signatory is confirmed.
  */
 export function SignatorySignature({ id, name, has, updatedAt, storage }: { id: string; name: string; has: boolean; updatedAt: string | null; storage: boolean }) {
-  const [saved, saveAction, saving] = useActionState(saveSignatorySignatureAction, undefined);
+  const { state: saved, onSubmit: saveAction, pending: saving, ref: saveActionRef } = useKeptAction(saveSignatorySignatureAction, undefined);
   const [removed, removeAction, removing] = useActionState(removeSignatorySignatureAction, undefined);
   const fe = saved && !saved.ok ? saved.fieldErrors : {};
 
@@ -47,7 +48,7 @@ export function SignatorySignature({ id, name, has, updatedAt, storage }: { id: 
       ) : (
         <p className="mb-3 text-sm text-muted">No signature yet: the line prints blank for a wet signature.</p>
       )}
-      <form action={saveAction} className="flex flex-wrap items-end gap-3">
+      <form ref={saveActionRef} onSubmit={saveAction} className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="id" value={id} />
         <Field label={has ? "Replace with a new PNG" : "Upload a PNG"} htmlFor={`sig-${id}`} errors={fe.signature} hint="A transparent background looks best. Up to 1 MB; crop close to the signature.">
           <Input id={`sig-${id}`} name="signature" type="file" accept="image/png" required disabled={!storage} />

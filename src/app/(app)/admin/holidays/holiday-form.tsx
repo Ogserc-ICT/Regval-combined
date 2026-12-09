@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Input, Notice, Select } from "@/components/ui";
 import { saveHolidayAction } from "../actions";
 
 const STATUSES = ["Fixed", "Provisional", "Estimated", "State-declared"];
 
 export function HolidayForm() {
-  const [state, action, pending] = useActionState(saveHolidayAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(saveHolidayAction, undefined);
   const fe = state && !state.ok ? state.fieldErrors : {};
   return (
     <Card>
       <CardHeader title="Add or change a holiday" description="Saving a date that is already listed replaces it." />
       <CardBody>
-        <form action={action} className="grid gap-4 md:grid-cols-[10rem_1fr_11rem_1fr_auto] md:items-end">
+        <form ref={actionRef} onSubmit={action} className="grid gap-4 md:grid-cols-[10rem_1fr_11rem_1fr_auto] md:items-end">
           <Field label="Date" htmlFor="date" errors={fe.date}>
             <Input id="date" name="date" type="date" required />
           </Field>

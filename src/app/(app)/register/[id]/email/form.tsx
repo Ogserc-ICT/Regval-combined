@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Field, FormErrors, Input, Notice, Textarea } from "@/components/ui";
 import { MAX_RECIPIENTS } from "@/domain/email";
 import { emailDocumentAction } from "./actions";
@@ -19,8 +19,7 @@ export function EmailDocumentForm(props: {
   disabled: boolean;
   back: string;
 }) {
-  const [state, action, pending] = useActionState(emailDocumentAction, undefined);
-  const ref = useRef<HTMLFormElement>(null);
+  const { state, onSubmit, pending, ref } = useKeptAction(emailDocumentAction, undefined);
   const errors = state && !state.ok ? state.fieldErrors : {};
 
   if (state?.ok) {
@@ -46,7 +45,13 @@ export function EmailDocumentForm(props: {
   }
 
   return (
-    <form ref={ref} action={action} onSubmit={confirmSend} className="flex flex-col gap-4">
+    <form
+      ref={ref}
+      onSubmit={(e) => {
+        confirmSend(e);
+        onSubmit(e);
+      }}
+      className="flex flex-col gap-4">
       <input type="hidden" name="submissionId" value={props.submissionId} />
       <input type="hidden" name="kind" value={props.kind} />
       <input type="hidden" name="documentId" value={props.documentId ?? ""} />

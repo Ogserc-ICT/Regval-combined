@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, FormErrors, Input, Notice, Select } from "@/components/ui";
 import { SETTING_META, type SettingKey, type SettingMeta, type Settings } from "@/domain/settings";
 import { saveSettingsAction } from "../actions";
@@ -42,12 +42,12 @@ function Control({ k, meta, value, disabled, invalid }: { k: SettingKey; meta: S
 }
 
 export function SettingsForm({ settings, editable }: { settings: Settings; editable: boolean }) {
-  const [state, action, pending] = useActionState(saveSettingsAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(saveSettingsAction, undefined);
   const fieldErrors = state && !state.ok ? state.fieldErrors : {};
   const entries = Object.entries(SETTING_META) as [SettingKey, SettingMeta][];
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form ref={actionRef} onSubmit={action} className="flex flex-col gap-6">
       {state && !state.ok ? <FormErrors reasons={[...state.reasons, ...Object.values(state.fieldErrors).flat()]} /> : null}
       {state?.ok ? (
         <Notice tone="accent" title={state.message}>

@@ -1,13 +1,14 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, FormErrors } from "@/components/ui";
 import { removeUserAction } from "../../actions";
 
 /** Delete a staff account, with a confirm step (docs/PLAN.md §6). */
 export function DeleteUserCard({ id, name, isSelf }: { id: string; name: string; isSelf: boolean }) {
-  const [state, action, pending] = useActionState(removeUserAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(removeUserAction, undefined);
   const [asking, setAsking] = useState(false);
 
   return (
@@ -29,7 +30,7 @@ export function DeleteUserCard({ id, name, isSelf }: { id: string; name: string;
             <Trash2 className="h-4 w-4" /> Delete {name}…
           </Button>
         ) : (
-          <form action={action} className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4">
+          <form ref={actionRef} onSubmit={action} className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4">
             <input type="hidden" name="id" value={id} />
             <p className="text-sm text-text">
               Delete <span className="font-semibold">{name}</span>? This cannot be undone. To have them back, create a new account.

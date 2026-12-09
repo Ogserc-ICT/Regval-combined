@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Input, Notice } from "@/components/ui";
 import type { Role } from "@/domain/roles";
 import { resetPasswordAction, updateUserAction } from "../../actions";
@@ -9,7 +10,7 @@ import { RolePicker } from "../role-picker";
 type U = { id: string; name: string; email: string; active: boolean; pendingConfirmation: boolean; roles: Role[] };
 
 export function EditUserForm({ user }: { user: U }) {
-  const [state, action, pending] = useActionState(updateUserAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(updateUserAction, undefined);
   const [reset, resetAction, resetting] = useActionState(resetPasswordAction, undefined);
   const fe = state && !state.ok ? state.fieldErrors : {};
   const placeholderEmail = user.email.endsWith("@invalid.ogserc.local");
@@ -26,7 +27,7 @@ export function EditUserForm({ user }: { user: U }) {
               Check the name and roles, enter the work email, then tick Confirmed and Active.
             </Notice>
           ) : null}
-          <form action={action} className="flex flex-col gap-4">
+          <form ref={actionRef} onSubmit={action} className="flex flex-col gap-4">
             <input type="hidden" name="id" value={user.id} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Full name" htmlFor="name" errors={fe.name}>

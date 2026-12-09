@@ -73,7 +73,9 @@ export function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {errors?.length ? (
-        <p className="text-xs text-danger">{errors.join(" ")}</p>
+        <p className="text-xs text-danger" data-field-error>
+          {errors.join(" ")}
+        </p>
       ) : hint ? (
         <p className="text-xs text-faint">{hint}</p>
       ) : null}
@@ -190,12 +192,14 @@ export function Stat({ label, value, hint }: { label: ReactNode; value: ReactNod
 export function FormErrors({ reasons }: { reasons?: string[] }) {
   if (!reasons?.length) return null;
   return (
-    <Notice tone="danger" title={reasons.length === 1 ? "This can't be done yet" : `This can't be done yet (${reasons.length} reasons)`}>
-      <ul className="list-disc space-y-0.5 pl-5">
-        {reasons.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
-    </Notice>
+    <div data-form-errors>
+      <Notice tone="danger" title={reasons.length === 1 ? "This can't be done yet" : `This can't be done yet (${reasons.length} reasons)`}>
+        <ul className="list-disc space-y-0.5 pl-5">
+          {reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      </Notice>
+    </div>
   );
 }

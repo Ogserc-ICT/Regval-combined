@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Input, Notice } from "@/components/ui";
 import { removeSignatureAction, saveSignatureAction } from "../../actions";
 
@@ -9,7 +10,7 @@ import { removeSignatureAction, saveSignatureAction } from "../../actions";
  * EVAL-01 where they sign. CERT-01 carries the signatories' e-signatures from Admin › Signatories.
  */
 export function SignatureCard({ id, name, has, updatedAt, storage }: { id: string; name: string; has: boolean; updatedAt: string | null; storage: boolean }) {
-  const [saved, saveAction, saving] = useActionState(saveSignatureAction, undefined);
+  const { state: saved, onSubmit: saveAction, pending: saving, ref: saveActionRef } = useKeptAction(saveSignatureAction, undefined);
   const [removed, removeAction, removing] = useActionState(removeSignatureAction, undefined);
   const fe = saved && !saved.ok ? saved.fieldErrors : {};
   // A new URL after each change so the preview never shows the old image.
@@ -48,7 +49,7 @@ export function SignatureCard({ id, name, has, updatedAt, storage }: { id: strin
         ) : (
           <p className="mb-4 text-sm text-muted">No signature yet: their lines print blank for a wet signature.</p>
         )}
-        <form action={saveAction} className="flex flex-col gap-3">
+        <form ref={saveActionRef} onSubmit={saveAction} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={id} />
           <Field label={has ? "Replace with a new PNG" : "Upload a PNG"} htmlFor="signature" errors={fe.signature} hint="A transparent background looks best. Up to 1 MB; crop close to the signature.">
             <Input id="signature" name="signature" type="file" accept="image/png" required disabled={!storage} />

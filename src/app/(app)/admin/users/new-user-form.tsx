@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Input, Notice } from "@/components/ui";
 import { createUserAction } from "../actions";
 import { RolePicker } from "./role-picker";
 
 export function NewUserForm() {
-  const [state, action, pending] = useActionState(createUserAction, undefined);
+  const { state, onSubmit: action, pending, ref: actionRef } = useKeptAction(createUserAction, undefined);
   const fe = state && !state.ok ? state.fieldErrors : {};
   return (
     <Card>
@@ -20,7 +20,7 @@ export function NewUserForm() {
           </Notice>
         ) : null}
         {state && !state.ok && !Object.keys(fe).length ? <FormErrors reasons={state.reasons} /> : null}
-        <form action={action} className="flex flex-col gap-4">
+        <form ref={actionRef} onSubmit={action} className="flex flex-col gap-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Full name" htmlFor="name" errors={fe.name}>
               <Input id="name" name="name" required autoComplete="off" />

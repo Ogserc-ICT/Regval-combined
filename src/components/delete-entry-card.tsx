@@ -1,7 +1,8 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useKeptAction } from "@/lib/kept-action";
 import { Button, Card, CardBody, CardHeader, Field, FormErrors, Input } from "@/components/ui";
 import type { ActionResult } from "@/server/errors";
 
@@ -9,7 +10,7 @@ type DeleteAction = (prev: ActionResult<string> | undefined, form: FormData) => 
 
 /** Admin only: delete one entry for good, confirmed by typing its ACK number. */
 export function DeleteEntryCard({ action, id, ack, what, withIt }: { action: DeleteAction; id: string; ack: string; what: string; withIt: string }) {
-  const [state, run, pending] = useActionState(action, undefined);
+  const { state, onSubmit: run, pending, ref: runRef } = useKeptAction(action, undefined);
   const [asking, setAsking] = useState(false);
   const fe = state && !state.ok ? state.fieldErrors : {};
   return (
@@ -26,7 +27,7 @@ export function DeleteEntryCard({ action, id, ack, what, withIt }: { action: Del
             <Trash2 className="h-4 w-4" /> Delete {ack}…
           </Button>
         ) : (
-          <form action={run} className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4">
+          <form ref={runRef} onSubmit={run} className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4">
             <input type="hidden" name="id" value={id} />
             <Field label={`Type ${ack} to confirm`} htmlFor="confirmAck" errors={fe.confirmAck} className="max-w-sm">
               <Input id="confirmAck" name="confirmAck" autoComplete="off" spellCheck={false} />

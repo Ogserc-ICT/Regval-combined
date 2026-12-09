@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button, FormErrors, Notice } from "@/components/ui";
 import type { ActionResult } from "@/server/errors";
 import { cn } from "@/lib/cn";
+import { useKeptAction } from "@/lib/kept-action";
 
 export type FormAction<T = unknown> = (prev: ActionResult<T> | undefined, form: FormData) => Promise<ActionResult<T>>;
 
@@ -11,6 +12,8 @@ export type FormAction<T = unknown> = (prev: ActionResult<T> | undefined, form: 
  * A form bound to a server action. Shows every blocking reason at once (as the
  * workbook buttons do), field errors under their fields (via `fieldErrors`
  * render prop), and "save anyway?" warnings with a confirm checkbox.
+ * A refused save keeps every value typed and goes to the first field in error;
+ * a successful one resets the form (useKeptAction).
  */
 export function ActionForm<T>({
   action,
@@ -23,7 +26,7 @@ export function ActionForm<T>({
   hidden,
   success,
   inline = false,
-  resetOnSuccess = false,
+  resetOnSuccess = true,
 }: {
   action: FormAction<T>;
   submitLabel: ReactNode;
@@ -37,16 +40,12 @@ export function ActionForm<T>({
   inline?: boolean;
   resetOnSuccess?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
-  const ref = useRef<HTMLFormElement>(null);
+  const { state, onSubmit, pending, ref } = useKeptAction(action, undefined, { resetOnSuccess });
   const fieldErrors = state && !state.ok ? state.fieldErrors : {};
   const needsConfirm = state && !state.ok && state.kind === "confirm";
-  useEffect(() => {
-    if (state?.ok && resetOnSuccess) ref.current?.reset();
-  }, [state, resetOnSuccess]);
 
   return (
-    <form ref={ref} action={formAction} className={cn(inline ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-3", className)}>
+    <form ref={ref} onSubmit={onSubmit} className={cn(inline ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-3", className)}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {typeof children === "function" ? children(fieldErrors) : children}
       {state && !state.ok && !needsConfirm ? (
@@ -61,7 +60,7 @@ export function ActionForm<T>({
         </div>
       ) : null}
       {needsConfirm ? (
-        <div className={inline ? "w-full" : undefined}>
+        <div className={inline ? "w-full" : undefined} data-form-errors>
           <Notice tone="warn" title="Please confirm">
             <ul className="list-disc pl-5">
               {state.reasons.map((r) => (
