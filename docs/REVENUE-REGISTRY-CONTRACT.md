@@ -76,7 +76,7 @@ Every cell is stored as **text** except the two amount columns, which are number
 | 16 | `ACK no.` | text | yes | The filing it was paid against |
 | 17 | `Registration no. / OUN` | text | no | Blank if not yet registered |
 | 18 | `Category` | text | no | Schedule 3 category, `A` to `K` |
-| 19 | `LGA` | text | no | Principal LGA (one of Ogun's 20) |
+| 19 | `LGA` | text | no | Principal LGA (one of Ogun's 20, or `All LGAs (statewide)` for a registration covering the whole state; added 9 Dec 2026) |
 | 20 | `Recorded by` | text | yes | Staff name who recorded the payment in R&E |
 | 21 | `Confirmed by` | text | yes | Finance officer who confirmed it |
 | 22 | `Verified with bank` | text | yes | `Y` or `N` (R&E requires the bank / Remita check to confirm, so in practice `Y`) |

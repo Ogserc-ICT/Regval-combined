@@ -193,7 +193,7 @@ One **submission** per Register row (`tblRegister`, 165 columns). Inputs (blue),
 
 - Registered name required. Date received, time received (HH:MM) and channel (By hand, Email, Online portal) required; the receipt cannot be in the future (Lagos).
 - Filing type from the list. Form filed REG-01A–K; REG-01I is refused ("record it as an own-use notification").
-- Principal LGA, primary activity, licence status from the lists; other activities from the list.
+- Principal LGA, primary activity, licence status from the lists (Principal LGA may also be "All LGAs (statewide)", 9 Dec 2026; not offered on own-use notifications); other activities from the list.
 - Operating on Effective Date Y or N; N requires a planned start date.
 - CAC: `RC`, `BN` or `IT`, optional single space, then digits (`modCommon.ValidCac`).
 - **[G5]** Phone: after removing spaces and dashes, `0` + 10 digits (11 digits) or `+234` + 10 digits (`modCommon.ValidPhone`). Stored as entered-normalised text, never as a number. Message: "Phone must be 11 digits starting with 0 (e.g. 08021846578), or +234 and 10 digits."

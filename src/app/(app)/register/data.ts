@@ -1,5 +1,6 @@
 import "server-only";
 import { lagosMinuteOfDay } from "@/domain/dates";
+import { principalLgaChoices } from "@/domain/registration/lga";
 import type { LoadedSubmission } from "@/server/services/submissions/load";
 import { registrationLists } from "@/server/services/reference";
 import type { DbOrTx } from "@/server/db/connect";
@@ -8,7 +9,7 @@ import type { SubmissionFormLists, SubmissionFormValues } from "./submission-for
 export async function formLists(db: DbOrTx): Promise<SubmissionFormLists> {
   const l = await registrationLists(db);
   return {
-    lga: l.lga,
+    lga: principalLgaChoices(l.lga),
     registrantType: l.registrantType,
     licenceStatus: l.licenceStatus,
     channel: l.channel,

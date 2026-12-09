@@ -121,7 +121,7 @@ The fields do one of three jobs, and most confusion comes from mixing them up:
 | **Registrant type** | Record. When it is set and is not "Company", the EVAL-01 checks for non-company registrants apply. |
 | **CAC no.** | Must be RC, BN or IT followed by digits. The same CAC number on another submission raises a flag (one registration per person, para 11(4)). |
 | **TIN** | Record only; the format is not yet confirmed by Finance. |
-| **Principal LGA \*** | Required, from the 20 Ogun LGAs. Used in the dashboard figures and filters. |
+| **Principal LGA \*** | Required, from the 20 Ogun LGAs, or "All LGAs (statewide)" (listed first) for an operator covering the whole state. Used in the dashboard figures and filters. |
 
 ### Activities and capacity: these set the fee
 

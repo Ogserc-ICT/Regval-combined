@@ -3,6 +3,7 @@
  */
 import { and, eq, inArray } from "drizzle-orm";
 import { isLocalDate } from "@/domain/dates";
+import { principalLgaChoices } from "@/domain/registration/lga";
 import { currentPricing } from "@/domain/registration/pricing";
 import { FILING_LABELS, ST, type Filing } from "@/domain/registration/types";
 import { validateCac, validateEmail, validatePhone, normaliseTin } from "@/domain/validators";
@@ -87,7 +88,7 @@ async function validate(tx: Tx, input: SubmissionInput, selfId: string | null, t
   else if (form === "REG-01I") p.field("formFiled", "REG-01I is the own-use notification: record it under Own-use.");
   else if (!ref.forms.some((f) => f.form === form)) p.field("formFiled", "Form filed must be REG-01A to REG-01K.");
   const lga = t(input.principalLga);
-  if (!lga || !lgas.includes(lga)) p.field("principalLga", "Principal LGA is required (from the list).");
+  if (!lga || !principalLgaChoices(lgas).includes(lga)) p.field("principalLga", "Principal LGA is required (from the list).");
   const primary = t(input.primaryActivity);
   if (!primary || !ref.activities.some((a) => a.code === primary)) p.field("primaryActivity", "Primary activity is required (from the list).");
   const others = (input.otherActivities ?? []).map((o) => o.trim()).filter(Boolean);
