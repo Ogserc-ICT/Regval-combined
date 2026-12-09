@@ -3,11 +3,20 @@ import { lagosMinuteOfDay } from "@/domain/dates";
 import { principalLgaChoices } from "@/domain/registration/lga";
 import type { LoadedSubmission } from "@/server/services/submissions/load";
 import { registrationLists } from "@/server/services/reference";
+import { getSettings } from "@/server/services/settings";
 import type { DbOrTx } from "@/server/db/connect";
 import type { SubmissionFormLists, SubmissionFormValues } from "./submission-form";
 
 export async function formLists(db: DbOrTx): Promise<SubmissionFormLists> {
-  const l = await registrationLists(db);
+  const [l, settings] = await Promise.all([registrationLists(db), getSettings(db)]);
+  const formOf = (category: string) => l.ref.forms.find((f) => f.category === category)?.form;
+  // Every form an activity can lead to at any capacity, so the Document
+  // conditions section never hides a question that could matter.
+  const activityForms: Record<string, string[]> = {};
+  for (const a of l.ref.activities) {
+    const cats = [a.cat10MwPlus, a.cat1To10Mw, a.catBelow1Mw, ...(a.code === "SUP" ? [settings.supplyRetailCategoryAt1MW] : [])];
+    activityForms[a.code] = [...new Set(cats.map(formOf).filter((f): f is string => !!f))];
+  }
   return {
     lga: principalLgaChoices(l.lga),
     registrantType: l.registrantType,
@@ -16,7 +25,11 @@ export async function formLists(db: DbOrTx): Promise<SubmissionFormLists> {
     activities: l.ref.activities.filter((a) => a.active !== false).map((a) => ({ code: a.code, name: a.name })),
     forms: l.ref.forms.map((f) => ({ form: f.form, title: f.title, category: f.category })),
     categories: l.ref.fees.filter((f) => f.category !== "I").map((f) => f.category),
-    conditions: l.ref.conditions,
+    conditions: l.ref.conditions.map((c) => ({
+      ...c,
+      documents: l.ref.formDocs.filter((d) => d.requiredWhen === c.key).map((d) => ({ form: d.form, document: d.document })),
+    })),
+    activityForms,
   };
 }
 
@@ -65,7 +78,10 @@ export function blankValues(today: string): SubmissionFormValues {
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export function valuesFrom(l: LoadedSubmission): SubmissionFormValues {
-  return valuesFromParts(l.row, l.otherActivities, l.licences);
+  // The forms on the saved checklist: these can differ from the form filed
+  // when an evaluator re-categorises the entry (accept and re-categorise).
+  const checklistForms = [...new Set([l.a.documents.form, ...l.a.documents.items.map((d) => d.form)].filter((f): f is string => !!f))];
+  return { ...valuesFromParts(l.row, l.otherActivities, l.licences), checklistForms };
 }
 
 export function valuesFromParts(

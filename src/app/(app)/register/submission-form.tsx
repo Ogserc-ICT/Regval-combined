@@ -15,7 +15,10 @@ export type SubmissionFormLists = {
   activities: { code: string; name: string }[];
   forms: { form: string; title: string; category: string }[];
   categories: string[];
-  conditions: { key: string; question: string }[];
+  /** Each condition with the documents it switches to N/A when answered N. */
+  conditions: { key: string; question: string; documents: { form: string; document: string }[] }[];
+  /** Activity code → every form it can lead to, at any capacity. */
+  activityForms: Record<string, string[]>;
 };
 
 export type SubmissionFormValues = {
@@ -50,6 +53,8 @@ export type SubmissionFormValues = {
   categoryOverride: string;
   overrideReason: string;
   conditions: Record<string, string>;
+  /** Saved entries: the forms on the current checklist (may differ from the form filed after re-categorising). */
+  checklistForms?: string[];
   formSectionsNotComplete: string;
   capacityInSectionsMw: string;
   remarks: string;
@@ -98,6 +103,9 @@ export function SubmissionForm<T>({
   const locked = mode !== "new";
   const [filing, setFiling] = useState(values.filingType);
   const [operating, setOperating] = useState(values.operatingOnEffectiveDate);
+  const [formFiled, setFormFiled] = useState(values.formFiled);
+  const [primary, setPrimary] = useState(values.primaryActivity);
+  const [override, setOverride] = useState(values.categoryOverride);
   const [others, setOthers] = useState<string[]>(values.otherActivities);
   const [licences, setLicences] = useState(values.licences.length ? values.licences : [{ licenceNo: "", expiryDate: "" }]);
   // After an idle sign-out, make room for every row the person had added (Phase 8c).
@@ -108,6 +116,21 @@ export function SubmissionForm<T>({
     }
   });
   const activityOptions = lists.activities.map((a) => ({ value: a.code, label: `${a.name} (${a.code})` }));
+
+  // Document conditions: only the questions that can change this registrant's
+  // checklist are asked. The checklist is built from the form filed (or the
+  // overridden category's form) plus the forms of the other activities; a
+  // question tied only to documents on other forms has no effect, so it is
+  // not shown (its saved value, if any, is kept unchanged).
+  const overrideForm = override ? lists.forms.find((f) => f.category === override)?.form : undefined;
+  const checklistForms = [
+    ...new Set([formFiled, overrideForm, ...(values.checklistForms ?? []), ...[primary, ...others].flatMap((a) => (a ? lists.activityForms[a] ?? [] : []))].filter((f): f is string => !!f)),
+  ];
+  const conditionRows = lists.conditions
+    .filter((c) => c.key !== "holds_any_licence")
+    .map((c) => ({ ...c, docs: c.documents.filter((d) => checklistForms.includes(d.form)) }));
+  const askedConditions = formFiled ? conditionRows.filter((c) => c.docs.length > 0) : [];
+  const unaskedConditions = formFiled ? conditionRows.filter((c) => c.docs.length === 0) : conditionRows;
 
   return (
     <ActionForm action={action} submitLabel={mode === "new" ? "Save submission" : mode === "draft" ? "Save on the Register" : "Save changes"} pendingLabel="Saving…" hidden={values.id ? { id: values.id } : undefined}>
@@ -125,7 +148,7 @@ export function SubmissionForm<T>({
                 {locked ? <input type="hidden" name="filingType" value={filing} /> : null}
               </Field>
               <Field label="Form filed *" htmlFor="formFiled" errors={err("formFiled")}>
-                <Select id="formFiled" name="formFiled" defaultValue={values.formFiled}>
+                <Select id="formFiled" name="formFiled" value={formFiled} onChange={(e) => setFormFiled(e.target.value)}>
                   <Options items={lists.forms.filter((f) => f.form !== "REG-01I").map((f) => ({ value: f.form, label: `${f.form} · ${f.title}` }))} />
                 </Select>
               </Field>
@@ -180,7 +203,7 @@ export function SubmissionForm<T>({
 
             <Section title="Activities and capacity" description="The category is the highest of all activities (A, then B, then the highest fee). One installed capacity applies to every activity.">
               <Field label="Primary activity *" htmlFor="primaryActivity" errors={err("primaryActivity")} className="md:col-span-2">
-                <Select id="primaryActivity" name="primaryActivity" defaultValue={values.primaryActivity}>
+                <Select id="primaryActivity" name="primaryActivity" value={primary} onChange={(e) => setPrimary(e.target.value)}>
                   <Options items={activityOptions} />
                 </Select>
               </Field>
@@ -260,7 +283,7 @@ export function SubmissionForm<T>({
                 <Input id="approvedWaiver" name="approvedWaiver" inputMode="decimal" defaultValue={values.approvedWaiver} />
               </Field>
               <Field label="Category override" htmlFor="categoryOverride" errors={err("categoryOverride")}>
-                <Select id="categoryOverride" name="categoryOverride" defaultValue={values.categoryOverride}>
+                <Select id="categoryOverride" name="categoryOverride" value={override} onChange={(e) => setOverride(e.target.value)}>
                   <Options items={lists.categories} blank="(calculated)" />
                 </Select>
               </Field>
@@ -269,23 +292,37 @@ export function SubmissionForm<T>({
               </Field>
             </Section>
 
-            <Section title="Document conditions" description="Blank = applies. A document whose condition is N becomes N/A. Holding a licence follows the licence status.">
-              {lists.conditions
-                .filter((c) => c.key !== "holds_any_licence")
-                .map((c) => {
+            <Section
+              title="Document conditions"
+              description="Some documents are only needed in certain cases. Only the questions that change this registrant's document checklist are asked here. Blank = the document is required; N (Isolated, for a mini-grid) = it becomes N/A. The licence copy follows the licence status."
+            >
+              {!formFiled ? (
+                <p className="text-sm text-muted md:col-span-2 xl:col-span-3">Pick the form filed first; the questions that apply to it will appear here.</p>
+              ) : askedConditions.length === 0 ? (
+                <p className="text-sm text-muted md:col-span-2 xl:col-span-3">
+                  Nothing to answer for {checklistForms.join(" + ")}. None of these documents depends on a condition, so every document on the checklist is required (the licence copy follows the licence status).
+                </p>
+              ) : (
+                askedConditions.map((c) => {
                   // The mini-grid condition reads as a type: Interconnected = Y, Isolated = N
                   // (an isolated mini-grid needs no interconnection agreement).
                   const minigrid = c.key === "interconnected_minigrid";
+                  const hint = `${minigrid ? "Isolated" : "N"} makes this document N/A: ${c.docs.map((d) => `${d.document} (${d.form})`).join("; ")}`;
                   return (
-                    <Field key={c.key} label={minigrid ? "Mini-grid type" : c.question} htmlFor={`cond_${c.key}`}>
+                    <Field key={c.key} label={minigrid ? "Mini-grid type" : c.question} htmlFor={`cond_${c.key}`} hint={hint}>
                       <Select id={`cond_${c.key}`} name={`cond_${c.key}`} defaultValue={values.conditions[c.key] ?? ""}>
-                        <option value="">(blank: applies)</option>
+                        <option value="">(blank: required)</option>
                         <option value="Y">{minigrid ? "Interconnected" : "Y"}</option>
                         <option value="N">{minigrid ? "Isolated" : "N"}</option>
                       </Select>
                     </Field>
                   );
-                })}
+                })
+              )}
+              {/* Questions that do not affect this checklist keep any saved answer unchanged. */}
+              {unaskedConditions.map((c) => (
+                <input key={c.key} type="hidden" name={`cond_${c.key}`} value={values.conditions[c.key] ?? ""} />
+              ))}
             </Section>
 
             <Section title="Form sections summary" description="The detailed REG-01 sections are not held here; record what is incomplete and the capacity the sections state.">
