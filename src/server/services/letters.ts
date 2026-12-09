@@ -1,5 +1,5 @@
 /**
- * The four registration documents (Phase 10; SPEC Â§24.1; templates in docs/templates/).
+ * The four registration documents (Phase 10; SPEC §24.1; templates in docs/templates/).
  * Each loader gathers what one document prints, from the current records, as plain data
  * for its PDF component in src/server/pdf/. The deficiency notice prints what was frozen
  * when it was issued.
@@ -8,7 +8,7 @@
  * person has done their step: the acknowledgement letter always (its signer is fixed when it
  * prints), the deficiency notice once sent, EVAL-01 once the final decision is recorded.
  * CERT-01 carries the e-signatures of the Chairman / CEO and the Secretary to the Commission,
- * uploaded on their rows under Admin â€º Signatories, once each is confirmed. The payment receipt
+ * uploaded on their rows under Admin › Signatories, once each is confirmed. The payment receipt
  * carries the Head of Finance's: their own, else that of the staff account linked to them.
  */
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -39,7 +39,7 @@ const activityName = (l: LoadedSubmission, code: string | null) => (code ? (l.re
 const categoryText = (l: LoadedSubmission, cat: string | null) => {
   if (!cat) return null;
   const d = l.ref.fees.find((f) => f.category === cat)?.description;
-  return d ? `${cat} â€” ${d}` : cat;
+  return d ? `${cat} — ${d}` : cat;
 };
 
 /** What a deficiency notice says, frozen into the notice when it is issued (issueDeficiency). */
@@ -264,7 +264,7 @@ export async function evaluationData(db: DbOrTx, id: string, store: SignatureSto
     ackNo: row.ackNo,
     registrant: row.registeredName,
     filingLabel: FILING_LABELS[row.filingType as keyof typeof FILING_LABELS],
-    categoryActivity: [a.categoryApplied, act].filter(Boolean).join(" â€” ") || "Not determined",
+    categoryActivity: [a.categoryApplied, act].filter(Boolean).join(" — ") || "Not determined",
     evaluator: name(ev?.evaluatingOfficerId),
     supervisor: name(ev?.reviewingSupervisorId),
     approver: name(ev?.approvingOfficerId),
@@ -351,20 +351,20 @@ export async function certificateData(db: DbOrTx, id: string, store: SignatureSt
     ? `${row.licenceStatus}${licNos.length ? `, No. ${licNos.join("; ")}` : ""}`
     : licNos.join("; ") || "None stated";
   return {
-    serial: row.certificateSerial ? String(row.certificateSerial).padStart(4, "0") : "â€”",
+    serial: row.certificateSerial ? String(row.certificateSerial).padStart(4, "0") : "—",
     registrationNo: row.registrationNo,
     registrant: row.registeredName,
     cacNo: row.cacNo,
     address: row.registeredAddress,
-    category: categoryText(l, a.categoryApplied) ?? "â€”",
-    primaryActivity: activityName(l, row.primaryActivity) ?? "â€”",
+    category: categoryText(l, a.categoryApplied) ?? "—",
+    primaryActivity: activityName(l, row.primaryActivity) ?? "—",
     otherActivities: l.otherActivities.map((c) => activityName(l, c)).filter((x): x is string => !!x),
-    serviceArea: area || "â€”",
+    serviceArea: area || "—",
     licence,
     issueDate: row.certificateIssueDate,
     chairman,
     secretary,
-    draftReason: missing.length ? `Signatories: ${missing.join("; ")}. Confirm them under Admin â€º Signatories.` : null,
+    draftReason: missing.length ? `Signatories: ${missing.join("; ")}. Confirm them under Admin › Signatories.` : null,
     voidReason: row.status && row.status !== "Registered" ? row.status : null,
     needsReissue: row.certificateNeedsReissue,
     submissionId: row.id,
@@ -441,9 +441,9 @@ export async function receiptData(db: DbOrTx, paymentId: string, store: Signatur
   }
   const hof = await signatoryRow(db, "head_of_finance");
   const draftReason = !hof
-    ? "No Head of Finance under Admin â€º Signatories."
+    ? "No Head of Finance under Admin › Signatories."
     : !hof.confirmed
-      ? `${hof.name} (Head of Finance) is not confirmed under Admin â€º Signatories.`
+      ? `${hof.name} (Head of Finance) is not confirmed under Admin › Signatories.`
       : null;
   const signature = hof?.confirmed ? await signatoryImage(db, hof, store) : null;
   return {
